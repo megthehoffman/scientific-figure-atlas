@@ -130,13 +130,13 @@
     background: var(--sim-btn-hover);
   }
 
-  /* Bounded Night Mode Pill Switch */
+  /* Larger, Prominent Sun & Moon Night Mode Pill Switch */
   .theme-toggle-wrap {
     display: inline-flex;
     align-items: center;
     gap: 10px;
     padding: 4px 8px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-primary);
     cursor: pointer;
@@ -145,13 +145,13 @@
   }
 
   .switch-pill {
-    width: 56px;
-    height: 26px;
-    background: #E4D8F8;
-    border: 2px solid var(--border-color);
+    width: 68px;
+    height: 32px;
+    background: #EFE6FF;
+    border: 2.5px solid #120524;
     border-radius: 999px;
     position: relative;
-    transition: background 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease;
     flex-shrink: 0;
     overflow: hidden;
     display: flex;
@@ -161,48 +161,44 @@
   }
 
   body.dark-mode .switch-pill {
-    background: #1E0A3D;
+    background: #190433;
+    border-color: #00F5D4;
   }
 
   .switch-icon {
-    font-size: 11px;
-    line-height: 1;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     z-index: 1;
     pointer-events: none;
     user-select: none;
-  }
-
-  .switch-sun {
-    color: #D97706;
-  }
-
-  .switch-moon {
-    color: #00F5D4;
+    flex-shrink: 0;
   }
 
   .switch-knob {
-    width: 16px;
-    height: 16px;
-    background: #120524;
-    border: 1.5px solid #FFFFFF;
+    width: 22px;
+    height: 22px;
+    background: #FDE910;
+    border: 2px solid #120524;
     border-radius: 50%;
     position: absolute;
     top: 3px;
     left: 3px;
-    transition: left 0.2s ease, background 0.2s ease;
+    transition: left 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     pointer-events: none;
     z-index: 2;
+    box-shadow: 1px 1px 0px rgba(18, 5, 36, 0.45);
   }
 
   body.dark-mode .switch-knob {
-    left: 35px;
-    background: #00F5D4;
-    border-color: #120524;
+    left: 41px;
+    background: #FDE910;
+    border-color: #00F5D4;
   }
 
   /* Desktop Area */
-
-
   .desktop {
     flex: 1;
     position: relative;
@@ -363,7 +359,7 @@
     min-height: 0;
   }
 
-  /* Figure Guide & Simple Math Cards — zero text clipping */
+  /* Figure Guide & Simple Math Cards — zero text clipping & readable formula formatting */
   .info-card {
     background: var(--card-bg);
     border: 2px solid var(--border-color);
@@ -385,22 +381,40 @@
   }
 
   .info-card-body {
-    padding: 8px 11px 10px 11px;
+    padding: 8px 12px 10px 12px;
     font-size: 11.5px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--text-primary);
     white-space: pre-line;
     overflow-wrap: break-word;
     word-break: break-word;
   }
 
+  .formula-block {
+    margin: 5px 0;
+    padding: 7px 10px;
+    background: var(--card-bg);
+    border-left: 3.5px solid #6500EB;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: var(--text-primary);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  body.dark-mode .formula-block {
+    border-left-color: #00F5D4;
+  }
+
   .simple-math-body {
     background: var(--card-bg);
     border: 2px solid var(--border-color);
     border-radius: 5px;
-    padding: 9px 11px 11px 11px;
+    padding: 9px 12px 11px 12px;
     font-size: 11.5px;
-    line-height: 1.5;
+    line-height: 1.55;
     color: var(--text-primary);
     white-space: pre-line;
     overflow-wrap: break-word;
@@ -596,8 +610,17 @@
       <button class="btn-retro btn-sim" onclick="resampleData()">↻ Simulate New Cohort Data</button>
       <div class="theme-toggle-wrap" onclick="toggleTheme()" title="Toggle Day / Night Mode">
         <div class="switch-pill" aria-hidden="true">
-          <span class="switch-icon switch-sun">☀</span>
-          <span class="switch-icon switch-moon">☾</span>
+          <span class="switch-icon switch-sun">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="4.5" fill="#F59E0B" stroke="#120524" stroke-width="1.8"/>
+              <path d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5M5.28 5.28L7.4 7.4M16.6 16.6L18.72 18.72M18.72 5.28L16.6 7.4M7.4 16.6L5.28 18.72" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="switch-icon switch-moon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.2 8.2 0 1 0 11 11Z" fill="#00F5D4" stroke="#00F5D4" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </span>
           <div class="switch-knob"></div>
         </div>
         <span>Night Mode</span>
@@ -638,325 +661,571 @@ const PLOTS = {
     category: "Distributions & Group Comparisons",
     subtitle: "Non-parametric summary of median, quartiles, and outliers across experimental cohorts.",
     sliderLabel: "Replicates per Group", min: 10, max: 60, step: 5, def: 28,
-    basic_math: "Imagine lining up all your test tubes from smallest reading to largest reading:\n• The middle tube in line is the MEDIAN (the line inside the box).\n• Cut the line into 4 equal quarters. The box holds the middle two quarters (the middle 50% of your samples).\n• Subtract the bottom of the box from the top of the box to get the box height.\n• Multiply that box height by 1.5—any dot further out than that is flagged as an unusually extreme outlier.",
-    good_for: "• Comparing continuous measurements across 2 or more discrete groups when data are skewed or contain outliers\n• Summarizing sample distributions without assuming Gaussian normality\n• Overlaying individual biological replicates on top of quantile summaries",
-    axes: "• X-Axis: Experimental cohorts (WT Vehicle, KO Vehicle, KO + Rescue).\n• Y-Axis: Relative transcript abundance (normalized mRNA expression, 2^-ddCt).",
-    points: "• Horizontal Center Line: Group median (50th percentile).\n• Box Bounds: Interquartile Range (IQR = Q3 - Q1).\n• Overlaid Circles: Individual biological replicates.",
-    math: "1. Quartiles: Q1 = 25th, Median = 50th, Q3 = 75th percentile\n2. IQR = Q3 - Q1\n3. Outlier Fences: [Q1 - 1.5 * IQR, Q3 + 1.5 * IQR]",
+    basic_math: "Imagine lining up all your test tubes from smallest reading to largest reading:
+• The middle tube in line is the MEDIAN (the line inside the box).
+• Cut the line into 4 equal quarters. The box holds the middle two quarters (the middle 50% of your samples).
+• Subtract the bottom of the box from the top of the box to get the box height.
+• Multiply that box height by 1.5—any dot further out than that is flagged as an unusually extreme outlier.",
+    good_for: "• Comparing continuous measurements across 2 or more discrete groups when data are skewed or contain outliers
+• Summarizing sample distributions without assuming Gaussian normality
+• Overlaying individual biological replicates on top of quantile summaries",
+    axes: "• X-Axis: Experimental cohorts (WT Vehicle, KO Vehicle, KO + Rescue).
+• Y-Axis: Relative transcript abundance (normalized mRNA expression, 2⁻ΔΔCt).",
+    points: "• Horizontal Center Line: Group median (50th percentile).
+• Box Bounds: Interquartile Range (IQR = Q₃ − Q₁).
+• Overlaid Circles: Individual biological replicates.",
+    math: [
+      "Quartiles:  Q₁ = 25th percentile,   Median = 50th percentile,   Q₃ = 75th percentile",
+      "Interquartile Range:  IQR = Q₃ − Q₁",
+      "Outlier Fences:  [ Q₁ − 1.5 × IQR ,   Q₃ + 1.5 × IQR ]"
+    ],
     hood: "Because the median and IQR depend only on rank orderings rather than squared deviations, a single extreme outlier will not inflate the group center or spread.",
-    r_pkg: "• ggplot2: geom_boxplot() + geom_jitter()\n• ggpubr: ggboxplot() + stat_compare_means()"
+    r_pkg: "• ggplot2: geom_boxplot() + geom_jitter()
+• ggpubr: ggboxplot() + stat_compare_means()"
   },
   "Histogram": {
     category: "Distributions & Group Comparisons",
     subtitle: "Frequency or probability density distribution across contiguous measurement intervals.",
     sliderLabel: "Number of Histogram Bins", min: 8, max: 36, step: 2, def: 18,
-    basic_math: "Think of sorting coins into equal-sized buckets along a ruler:\n• Divide your measurement range into equal-width intervals (bins), like 0-10, 10-20, 20-30.\n• Count how many cells fall into each bucket.\n• Divide each bucket count by the total number of cells so cohorts of different sizes share the exact same total area (100%).",
-    good_for: "• Inspecting skewness, modality, and tail behavior of a continuous experimental measurement\n• Flow cytometry fluorescence intensity profiles and cell-size distributions",
-    axes: "• X-Axis: Mean Fluorescence Intensity (MFI) partitioned into equal-width bins.\n• Y-Axis: Probability density (normalized so total area = 1.0).",
-    points: "• Vertical Bars: Proportion of cells inside each fluorescence bin for Control vs. Treated.\n• Smooth Curves: Gaussian Kernel Density Estimates (KDE).",
-    math: "1. Freedman-Diaconis Bin Width: h = 2 * IQR * n^(-1/3)\n2. Density Normalization: f(x) = count_j / (n * h)",
+    basic_math: "Think of sorting coins into equal-sized buckets along a ruler:
+• Divide your measurement range into equal-width intervals (bins), like 0-10, 10-20, 20-30.
+• Count how many cells fall into each bucket.
+• Divide each bucket count by the total number of cells so cohorts of different sizes share the exact same total area (100%).",
+    good_for: "• Inspecting skewness, modality, and tail behavior of a continuous experimental measurement
+• Flow cytometry fluorescence intensity profiles and cell-size distributions",
+    axes: "• X-Axis: Mean Fluorescence Intensity (MFI) partitioned into equal-width bins.
+• Y-Axis: Probability density (normalized so total area = 1.0).",
+    points: "• Vertical Bars: Proportion of cells inside each fluorescence bin for Control vs. Treated.
+• Smooth Curves: Gaussian Kernel Density Estimates (KDE).",
+    math: [
+      "Freedman–Diaconis Bin Width:  h = 2 × IQR × n⁻¹/³",
+      "Probability Density:  f(x) = countⱼ / (n × h)"
+    ],
     hood: "Bin width governs a bias-variance tradeoff: overly wide bins hide bimodal subpopulations, while overly narrow bins amplify random sampling noise.",
-    r_pkg: "• ggplot2: geom_histogram(aes(y = after_stat(density))) + geom_density()\n• ggridges: geom_density_ridges()"
+    r_pkg: "• ggplot2: geom_histogram(aes(y = after_stat(density))) + geom_density()
+• ggridges: geom_density_ridges()"
   },
   "Violin Plot": {
     category: "Distributions & Group Comparisons",
     subtitle: "Mirrored kernel density estimate revealing full distribution geometry and multimodality.",
     sliderLabel: "Bimodal Subpopulation Split", min: 0.4, max: 2.2, step: 0.2, def: 1.4,
-    basic_math: "Imagine placing a small, smooth sandpile on a number line at every single cell's measurement:\n• Where many cells have similar values, their sandpiles stack up into a tall mound.\n• Turn that smoothed sandpile sideways and mirror it left-and-right like a reflection in water—that creates the violin shape!\n• Wide bulges = lots of cells; skinny waists = very few cells.",
-    good_for: "• Single-cell RNA-seq (scRNA-seq) and CyTOF datasets with hundreds of cells per cluster\n• Detecting bimodal 'on/off' transcriptional bursting that box plots conceal",
-    axes: "• X-Axis: T-cell activation states (Resting, Activated, Exhausted).\n• Y-Axis: Log-normalized UMI transcript counts (Log1p CP10K).",
-    points: "• Violin Width: Kernel probability density of cells at each expression level.\n• White Inner Box: Embedded IQR and median bar.",
-    math: "1. Scott's Bandwidth: bw = n^(-1/5) * s\n2. Gaussian KDE: f(y) = (1 / (n * bw)) * sum_i K((y - x_i) / bw)",
+    basic_math: "Imagine placing a small, smooth sandpile on a number line at every single cell's measurement:
+• Where many cells have similar values, their sandpiles stack up into a tall mound.
+• Turn that smoothed sandpile sideways and mirror it left-and-right like a reflection in water—that creates the violin shape!
+• Wide bulges = lots of cells; skinny waists = very few cells.",
+    good_for: "• Single-cell RNA-seq (scRNA-seq) and CyTOF datasets with hundreds of cells per cluster
+• Detecting bimodal 'on/off' transcriptional bursting that box plots conceal",
+    axes: "• X-Axis: T-cell activation states (Resting, Activated, Exhausted).
+• Y-Axis: Log-normalized UMI transcript counts (Log1p CP10K).",
+    points: "• Violin Width: Kernel probability density of cells at each expression level.
+• White Inner Box: Embedded IQR and median bar.",
+    math: [
+      "Scott's Bandwidth Rule:  bw = n⁻¹/⁵ × s",
+      "Gaussian Kernel Density:  f̂(y) = (1 / (n × bw)) × ∑ᵢ K((y − xᵢ) / bw)"
+    ],
     hood: "In the Activated T-Cells group, two distinct bulges expose two discrete transcriptional subpopulations ('low/off' vs. 'high/on') sharing the same median.",
-    r_pkg: "• ggplot2: geom_violin(trim = FALSE) + geom_boxplot(width = 0.12)\n• Seurat: VlnPlot()"
+    r_pkg: "• ggplot2: geom_violin(trim = FALSE) + geom_boxplot(width = 0.12)
+• Seurat: VlnPlot()"
   },
   "Dumbbell Plot": {
     category: "Distributions & Group Comparisons",
     subtitle: "Paired longitudinal comparison highlighting individual subject trajectories between two states.",
     sliderLabel: "Mean Biomarker Reduction (ng/mL)", min: -10, max: 45, step: 2.5, def: 28,
-    basic_math: "Simple subtraction for each individual person:\n• Change = (After Score) - (Before Score).\n• If a patient starts at 80 and drops to 50, their change is -30.\n• By measuring each person against their own starting point, natural differences between people cancel out.",
-    good_for: "• Paired pre-treatment vs. post-treatment clinical biomarkers (paired t-test designs)\n• Showing what proportion of subjects improved versus worsened",
-    axes: "• X-Axis: Serum biomarker concentration (ng/mL).\n• Y-Axis: Individual enrolled patients (Pt-01 through Pt-10).",
-    points: "• Gray Circles: Baseline (Day 0); Blue Circles: Post-Therapy (Week 12).\n• Horizontal Segments: Within-patient change (Teal = decrease, Crimson = increase).",
-    math: "1. Within-Subject Change: Delta_i = x_{i,post} - x_{i,pre}\n2. Paired t-Statistic: t = mean(Delta) / (s_Delta / sqrt(n))",
+    basic_math: "Simple subtraction for each individual person:
+• Change = (After Score) - (Before Score).
+• If a patient starts at 80 and drops to 50, their change is -30.
+• By measuring each person against their own starting point, natural differences between people cancel out.",
+    good_for: "• Paired pre-treatment vs. post-treatment clinical biomarkers (paired t-test designs)
+• Showing what proportion of subjects improved versus worsened",
+    axes: "• X-Axis: Serum biomarker concentration (ng/mL).
+• Y-Axis: Individual enrolled patients (Pt-01 through Pt-10).",
+    points: "• Gray Circles: Baseline (Day 0); Blue Circles: Post-Therapy (Week 12).
+• Horizontal Segments: Within-patient change (Teal = decrease, Crimson = increase).",
+    math: [
+      "Within-Subject Change:  Δᵢ = xᵢ,post − xᵢ,pre",
+      "Paired t-Statistic:  t = mean(Δ) / (s_Δ / √n)"
+    ],
     hood: "Linking each patient's paired measurements removes baseline inter-subject variance, visually mirroring the statistical efficiency of a paired test.",
-    r_pkg: "• ggalt: geom_dumbbell()\n• ggpubr: ggpaired()"
+    r_pkg: "• ggalt: geom_dumbbell()
+• ggpubr: ggpaired()"
   },
   "ROC Curves": {
     category: "Diagnostics, Calibration & Survival",
     subtitle: "Evaluates diagnostic sensitivity vs. specificity across all possible classification thresholds.",
     sliderLabel: "Biomarker Effect Size (d')", min: 0.3, max: 3.2, step: 0.15, def: 1.8,
-    basic_math: "Imagine sliding a 'positive test' cutoff bar from very strict to very lenient:\n• Vertical = % of sick patients caught.\n• Horizontal = % of healthy people given a false alarm.\n• AUC is a score from 0.50 (coin flip) to 1.00 (perfect separation).",
-    good_for: "• Evaluating diagnostic biomarkers, liquid biopsy panels, or machine learning classifiers\n• Comparing competing assays on the exact same cohort independent of decision cutoff",
-    axes: "• X-Axis: 1 - Specificity (False Positive Rate).\n• Y-Axis: Sensitivity (True Positive Rate).",
-    points: "• Curve Vertices: Classification thresholds applied to assay scores.\n• Diagonal Dashed Line: Uninformative random guessing (AUC = 0.50).",
-    math: "1. TPR = TP / (TP + FN),   FPR = FP / (FP + TN)\n2. AUC = P(Score_case > Score_control)",
+    basic_math: "Imagine sliding a 'positive test' cutoff bar from very strict to very lenient:
+• Vertical = % of sick patients caught.
+• Horizontal = % of healthy people given a false alarm.
+• AUC is a score from 0.50 (coin flip) to 1.00 (perfect separation).",
+    good_for: "• Evaluating diagnostic biomarkers, liquid biopsy panels, or machine learning classifiers
+• Comparing competing assays on the exact same cohort independent of decision cutoff",
+    axes: "• X-Axis: 1 − Specificity (False Positive Rate).
+• Y-Axis: Sensitivity (True Positive Rate).",
+    points: "• Curve Vertices: Classification thresholds applied to assay scores.
+• Diagonal Dashed Line: Uninformative random guessing (AUC = 0.50).",
+    math: [
+      "True Positive Rate (Sensitivity):  TPR = TP / (TP + FN)",
+      "False Positive Rate (1 − Specificity):  FPR = FP / (FP + TN)",
+      "Area Under ROC Curve:  AUC = P(Score_case > Score_control)"
+    ],
     hood: "AUC equals the probability that a randomly selected diseased patient scores higher than a randomly selected healthy control.",
-    r_pkg: "• pROC: roc() + ggroc() + roc.test()\n• plotROC: geom_roc()"
+    r_pkg: "• pROC: roc() + ggroc() + roc.test()
+• plotROC: geom_roc()"
   },
   "Q-Q Plots": {
     category: "Diagnostics, Calibration & Survival",
     subtitle: "Quantile-Quantile diagnostic comparing observed sample quantiles against a theoretical distribution.",
     sliderLabel: "Inject Distribution Skewness", min: 0.0, max: 1.5, step: 0.25, def: 0.0,
-    basic_math: "It is a direct 'expectation vs. reality' lineup:\n• Sort your real data from smallest to largest.\n• Ask a computer what the 1st, 2nd, 3rd... smallest values would be in a textbook bell curve.\n• If your data truly follow a bell curve, every dot lands right on a straight diagonal line!",
-    good_for: "• Verifying normality of linear model or ANOVA residuals\n• GWAS p-value inflation diagnostics",
-    axes: "• X-Axis: Theoretical Standard Normal Quantiles N(0,1).\n• Y-Axis: Ordered Observed Sample Quantiles.",
-    points: "• Blue Circles: Pairs of (theoretical quantile, observed order statistic).\n• Crimson Line: Exact theoretical Gaussian expectation.",
-    math: "1. Hazen Plotting Position: p_i = (i - 0.5) / n\n2. Theoretical Quantile: z_i = Phi^(-1)(p_i)",
+    basic_math: "It is a direct 'expectation vs. reality' lineup:
+• Sort your real data from smallest to largest.
+• Ask a computer what the 1st, 2nd, 3rd... smallest values would be in a textbook bell curve.
+• If your data truly follow a bell curve, every dot lands right on a straight diagonal line!",
+    good_for: "• Verifying normality of linear model or ANOVA residuals
+• GWAS p-value inflation diagnostics",
+    axes: "• X-Axis: Theoretical Standard Normal Quantiles N(0, 1).
+• Y-Axis: Ordered Observed Sample Quantiles.",
+    points: "• Blue Circles: Pairs of (theoretical quantile, observed order statistic).
+• Crimson Line: Exact theoretical Gaussian expectation.",
+    math: [
+      "Hazen Plotting Position:  pᵢ = (i − 0.5) / n",
+      "Theoretical Quantile:  zᵢ = Φ⁻¹(pᵢ)"
+    ],
     hood: "Upward curvature at both ends indicates heavy tails, while a J-shaped bend exposes right-skewness.",
-    r_pkg: "• stats: qqnorm() + qqline()\n• ggplot2: geom_qq() + geom_qq_line()"
+    r_pkg: "• stats: qqnorm() + qqline()
+• ggplot2: geom_qq() + geom_qq_line()"
   },
   "Bland-Altman": {
     category: "Diagnostics, Calibration & Survival",
     subtitle: "Gold-standard agreement analysis between two quantitative measurement assays or devices.",
     sliderLabel: "Systematic Assay Bias (mg/dL)", min: -5.0, max: 8.0, step: 0.5, def: 1.5,
-    basic_math: "Testing if a new thermometer agrees with a hospital thermometer:\n• Horizontal = Average of the two readings: (New + Old) / 2.\n• Vertical = Gap between New and Old.\n• If the middle line sits at +2.0 instead of 0, the new device reads 2 degrees too high.",
-    good_for: "• Validating a novel point-of-care diagnostic or wearable sensor against a gold standard\n• Exposing constant systematic offset bias and proportional error",
-    axes: "• X-Axis: Mean of paired readings ((Novel + Reference) / 2).\n• Y-Axis: Signed difference (Novel - Reference).",
-    points: "• Teal Line: Mean systematic bias.\n• Dashed Crimson Lines: 95% Limits of Agreement (bias +/- 1.96 * SD).",
-    math: "1. Coordinates: X_i = (M1 + M2)/2,  D_i = M2 - M1\n2. 95% LoA = mean(D) +/- 1.96 * s_D",
+    basic_math: "Testing if a new thermometer agrees with a hospital thermometer:
+• Horizontal = Average of the two readings: (New + Old) / 2.
+• Vertical = Gap between New and Old.
+• If the middle line sits at +2.0 instead of 0, the new device reads 2 degrees too high.",
+    good_for: "• Validating a novel point-of-care diagnostic or wearable sensor against a gold standard
+• Exposing constant systematic offset bias and proportional error",
+    axes: "• X-Axis: Mean of paired readings ((Novel + Reference) / 2).
+• Y-Axis: Signed difference (Novel − Reference).",
+    points: "• Teal Line: Mean systematic bias.
+• Dashed Crimson Lines: 95% Limits of Agreement (bias ± 1.96 × SD).",
+    math: [
+      "Plot Coordinates:  Xᵢ = (M₁,ᵢ + M₂,ᵢ) / 2,    Dᵢ = M₂,ᵢ − M₁,ᵢ",
+      "95% Limits of Agreement:  LoA = mean(D) ± 1.96 × s_D"
+    ],
     hood: "High Pearson correlation (r = 0.99) does NOT prove clinical agreement if one assay systematically reads 2x higher than the reference.",
-    r_pkg: "• blandr: blandr.draw()\n• BlandAltmanLeh: bland.altman.plot()"
+    r_pkg: "• blandr: blandr.draw()
+• BlandAltmanLeh: bland.altman.plot()"
   },
   "Kaplan-Meier Survival Curves": {
     category: "Diagnostics, Calibration & Survival",
     subtitle: "Non-parametric time-to-event survival estimator properly handling right-censored subjects.",
     sliderLabel: "Treatment Hazard Ratio (HR)", min: 0.25, max: 1.15, step: 0.05, def: 0.55,
-    basic_math: "Starts at 100% survival on Day 0 and steps downward only when an event happens:\n• At Month 4, 1 of 10 patients relapses -> 9/10 remain (90%).\n• Next, 1 patient moves away (a '|' tick mark—removed from the active headcount, leaving 8).\n• At Month 9, 1 of 8 relapses -> 90% * (7/8) = 78.75%.",
-    good_for: "• Clinical trials evaluating Overall Survival (OS) or Progression-Free Survival (PFS)\n• Preclinical oncology xenograft time-to-event survival curves",
-    axes: "• X-Axis: Time since randomization (0 to 60 months).\n• Y-Axis: Cumulative survival probability (%).",
-    points: "• Vertical Steps: Endpoint events.\n• Vertical Tick Marks ('|'): Right-censored patients still alive at last follow-up.",
-    math: "1. Product-Limit Estimator: S(t_i) = S(t_{i-1}) * (1 - d_i / n_i)\n2. Greenwood Variance: Var(S(t)) = S(t)^2 * sum(d_i / (n_i * (n_i - d_i)))",
-    hood: "Censored subjects remain in the at-risk denominator n_i until their censoring time, preventing downward bias.",
-    r_pkg: "• survival: Surv() + survfit()\n• survminer: ggsurvplot()"
+    basic_math: "Starts at 100% survival on Day 0 and steps downward only when an event happens:
+• At Month 4, 1 of 10 patients relapses -> 9/10 remain (90%).
+• Next, 1 patient moves away (a '|' tick mark—removed from the active headcount, leaving 8).
+• At Month 9, 1 of 8 relapses -> 90% * (7/8) = 78.75%.",
+    good_for: "• Clinical trials evaluating Overall Survival (OS) or Progression-Free Survival (PFS)
+• Preclinical oncology xenograft time-to-event survival curves",
+    axes: "• X-Axis: Time since randomization (0 to 60 months).
+• Y-Axis: Cumulative survival probability (%).",
+    points: "• Vertical Steps: Endpoint events.
+• Vertical Tick Marks ('|'): Right-censored patients still alive at last follow-up.",
+    math: [
+      "Kaplan–Meier Estimator:  Ŝ(tᵢ) = Ŝ(tᵢ₋₁) × (1 − dᵢ / nᵢ)",
+      "Greenwood Variance:  Var(Ŝ(t)) = [Ŝ(t)]² × ∑ [ dᵢ / (nᵢ × (nᵢ − dᵢ)) ]"
+    ],
+    hood: "Censored subjects remain in the at-risk denominator nᵢ until their censoring time, preventing downward bias.",
+    r_pkg: "• survival: Surv() + survfit()
+• survminer: ggsurvplot()"
   },
   "Volcano Plot": {
     category: "High-Throughput Omics & Expression",
     subtitle: "Simultaneous visualization of statistical significance vs. biological fold-change magnitude.",
     sliderLabel: "Log2 Fold Change Cutoff", min: 0.5, max: 2.5, step: 0.25, def: 1.0,
-    basic_math: "Asks two simple questions for every gene at once:\n• Left/Right (Log2 Fold Change): Did the gene double (+1), quadruple (+2), or get cut in half (-1)?\n• Up/Down (-Log10 P-value): How sure are we it wasn't a fluke? Smaller p-values get flipped into bigger numbers so top hits float to the upper corners.",
-    good_for: "• Bulk or single-cell RNA-seq differential expression, proteomics, and CRISPR screens\n• Filtering out noisy large fold changes with weak statistical significance",
-    axes: "• X-Axis: Log2 Fold Change (Treated / Control).\n• Y-Axis: -Log10 Adjusted P-Value (FDR).",
-    points: "• Crimson Dots: Significant upregulated genes.\n• Blue Dots: Significant downregulated genes.\n• Gray Dots: Non-significant background features.",
-    math: "1. X = log2(mu_treated / mu_control)\n2. Y = -log10(FDR_i)",
+    basic_math: "Asks two simple questions for every gene at once:
+• Left/Right (Log2 Fold Change): Did the gene double (+1), quadruple (+2), or get cut in half (-1)?
+• Up/Down (-Log10 P-value): How sure are we it wasn't a fluke? Smaller p-values get flipped into bigger numbers so top hits float to the upper corners.",
+    good_for: "• Bulk or single-cell RNA-seq differential expression, proteomics, and CRISPR screens
+• Filtering out noisy large fold changes with weak statistical significance",
+    axes: "• X-Axis: Log₂ Fold Change (Treated / Control).
+• Y-Axis: −Log₁₀ Adjusted P-Value (FDR).",
+    points: "• Crimson Dots: Significant upregulated genes.
+• Blue Dots: Significant downregulated genes.
+• Gray Dots: Non-significant background features.",
+    math: [
+      "Horizontal Axis (Effect Size):  xᵢ = log₂( μ_treated,i / μ_control,i )",
+      "Vertical Axis (Significance):  yᵢ = −log₁₀( FDRᵢ )"
+    ],
     hood: "Empirical Bayes dispersion moderation shrinks noisy variance estimates so low-count genes with erratic fold changes stay near the bottom.",
-    r_pkg: "• EnhancedVolcano: EnhancedVolcano()\n• DESeq2 & limma: results() / topTable()"
+    r_pkg: "• EnhancedVolcano: EnhancedVolcano()
+• DESeq2 & limma: results() / topTable()"
   },
   "MA Plot vs. Volcano Plot": {
     category: "High-Throughput Omics & Expression",
     subtitle: "Side-by-side diagnostic contrasting abundance-dependent variance (MA) against significance (Volcano).",
     sliderLabel: "Log2 Fold Change Threshold", min: 0.5, max: 2.0, step: 0.25, def: 1.0,
-    basic_math: "Think of flipping a coin 2 times vs. 1,000 times:\n• If a gene barely has any reads (far left of the MA plot), jumping from 1 read to 4 reads looks like a 4x change, even though it's just random counting noise.\n• 'A' = Average abundance; 'M' = Minus (log fold change).",
-    good_for: "• Diagnosing whether high fold-change hits occur in robustly expressed genes or noisy low-count transcripts\n• Verifying sequencing library normalization along M = 0",
-    axes: "• Left Panel (MA): X = Mean Log2 Abundance (A); Y = Log2 Fold Change (M).\n• Right Panel (Volcano): X = Log2 Fold Change; Y = -Log10 FDR.",
-    points: "• Crimson Dots: FDR < 0.05 significant genes.\n• Notice the funnel flare on the left of the MA plot where low-count genes have high fold-change variance.",
-    math: "1. A = 0.5 * (log2(CPM_1) + log2(CPM_2))\n2. M = log2(CPM_2) - log2(CPM_1)",
+    basic_math: "Think of flipping a coin 2 times vs. 1,000 times:
+• If a gene barely has any reads (far left of the MA plot), jumping from 1 read to 4 reads looks like a 4x change, even though it's just random counting noise.
+• 'A' = Average abundance; 'M' = Minus (log fold change).",
+    good_for: "• Diagnosing whether high fold-change hits occur in robustly expressed genes or noisy low-count transcripts
+• Verifying sequencing library normalization along M = 0",
+    axes: "• Left Panel (MA): X = Mean Log₂ Abundance (A); Y = Log₂ Fold Change (M).
+• Right Panel (Volcano): X = Log₂ Fold Change; Y = −Log₁₀ FDR.",
+    points: "• Crimson Dots: FDR < 0.05 significant genes.
+• Notice the funnel flare on the left of the MA plot where low-count genes have high fold-change variance.",
+    math: [
+      "Average Abundance (A):  Aᵢ = ½ × [ log₂(CPM₁,ᵢ) + log₂(CPM₂,ᵢ) ]",
+      "Log Fold Change (M):  Mᵢ = log₂(CPM₂,ᵢ) − log₂(CPM₁,ᵢ)"
+    ],
     hood: "Sequencing counts follow overdispersed Poisson/Negative Binomial statistics where relative variance increases sharply at low expression (small A).",
-    r_pkg: "• DESeq2: plotMA(res)\n• edgeR: plotMD()"
+    r_pkg: "• DESeq2: plotMA(res)
+• edgeR: plotMD()"
   },
   "Mean Intensity Plots": {
     category: "High-Throughput Omics & Expression",
     subtitle: "Ranked abundance dynamic-range profile and replicate reproducibility curve.",
     sliderLabel: "Replicate Noise Multiplier", min: 0.4, max: 2.0, step: 0.2, def: 1.0,
-    basic_math: "Line up every detected protein from dimmest (#1) to brightest (#500):\n• For each protein, average its brightness across your repeat experiments (the blue line).\n• Measure how much repeat experiments disagreed (width of the shaded ribbon).\n• Anything below the red dashed line is indistinguishable from background static.",
-    good_for: "• Mass spectrometry proteomics, microarray, and spatial transcriptomics QC\n• Quantifying assay dynamic range and Limit of Detection (LOD)",
-    axes: "• X-Axis: Ranked Protein Abundance (1 = Lowest to 500 = Highest).\n• Y-Axis: Mean Log2 MS1 Signal Intensity.",
-    points: "• Blue Curve: Mean intensity across replicates.\n• Cyan Ribbon: +/- 1 SD replicate spread.\n• Crimson Dashed Line: Empirical Limit of Detection (LOD).",
-    math: "1. mu_i = mean_j(log2(Signal_ij))\n2. s_i = sd_j(log2(Signal_ij))",
+    basic_math: "Line up every detected protein from dimmest (#1) to brightest (#500):
+• For each protein, average its brightness across your repeat experiments (the blue line).
+• Measure how much repeat experiments disagreed (width of the shaded ribbon).
+• Anything below the red dashed line is indistinguishable from background static.",
+    good_for: "• Mass spectrometry proteomics, microarray, and spatial transcriptomics QC
+• Quantifying assay dynamic range and Limit of Detection (LOD)",
+    axes: "• X-Axis: Ranked Protein Abundance (1 = Lowest to 500 = Highest).
+• Y-Axis: Mean Log₂ MS1 Signal Intensity.",
+    points: "• Blue Curve: Mean intensity across replicates.
+• Cyan Ribbon: ±1 SD replicate spread.
+• Crimson Dashed Line: Empirical Limit of Detection (LOD).",
+    math: [
+      "Replicate Mean Intensity:  μᵢ = (1 / m) × ∑ⱼ log₂(Signalᵢ,ⱼ)",
+      "Replicate Standard Deviation:  sᵢ = SDⱼ( log₂(Signalᵢ,ⱼ) )"
+    ],
     hood: "Detectors exhibit electronic noise floors at low abundance and saturation at high abundance; this curve identifies the linear quantitative window.",
-    r_pkg: "• limma: plotSA()\n• DEP & MSstats: plot_coverage()"
+    r_pkg: "• limma: plotSA()
+• DEP & MSstats: plot_coverage()"
   },
   "PCA": {
     category: "Dimensionality Reduction & Manifold Learning Embeddings",
     subtitle: "Linear orthogonal projection capturing directions of maximum global variance.",
     sliderLabel: "Biological Signal Separation", min: 0.4, max: 4.5, step: 0.3, def: 2.4,
-    basic_math: "Imagine shining a flashlight onto a 3D wireframe sculpture to cast the best 2D shadow on a wall:\n• You can't draw 20,000 gene axes on a flat page, so PCA rotates the data cloud to find the angle where the dots are spread out the widest.\n• PC1 is the widest direction of spread; PC2 is the next widest direction at a 90-degree right angle.",
-    good_for: "• Global quality control, batch-effect detection, and sample-level clustering in omics\n• Compressing thousands of correlated features into orthogonal summary coordinates",
-    axes: "• X-Axis (PC1): Primary orthogonal axis of maximum dataset variance.\n• Y-Axis (PC2): Secondary perpendicular axis of variance.",
+    basic_math: "Imagine shining a flashlight onto a 3D wireframe sculpture to cast the best 2D shadow on a wall:
+• You can't draw 20,000 gene axes on a flat page, so PCA rotates the data cloud to find the angle where the dots are spread out the widest.
+• PC1 is the widest direction of spread; PC2 is the next widest direction at a 90-degree right angle.",
+    good_for: "• Global quality control, batch-effect detection, and sample-level clustering in omics
+• Compressing thousands of correlated features into orthogonal summary coordinates",
+    axes: "• X-Axis (PC1): Primary orthogonal axis of maximum dataset variance.
+• Y-Axis (PC2): Secondary perpendicular axis of variance.",
     points: "• Teal: Healthy Control; Blue: Early Stage; Crimson: Metastatic.",
-    math: "1. Standardized Matrix Z = (X - mu) / sigma\n2. SVD: Z = U * Sigma * V^T,   Scores = Z * V_2",
+    math: [
+      "Standardized Matrix:  Z = (X − μ) / σ",
+      "Singular Value Decomposition:  Z = U Σ Vᵀ,    Scores₂D = Z V₂"
+    ],
     hood: "Because PCs are eigenvectors of a symmetric covariance matrix, all Principal Components are guaranteed to be mutually uncorrelated.",
-    r_pkg: "• stats: prcomp(x, scale. = TRUE)\n• factoextra: fviz_pca_ind()"
+    r_pkg: "• stats: prcomp(x, scale. = TRUE)
+• factoextra: fviz_pca_ind()"
   },
   "PCoA": {
     category: "Dimensionality Reduction & Manifold Learning Embeddings",
     subtitle: "Principal Coordinates Analysis (Classical MDS) embedding non-Euclidean dissimilarity matrices.",
     sliderLabel: "Microbiome Shift Magnitude", min: 0.4, max: 4.0, step: 0.3, def: 2.2,
-    basic_math: "Think of reconstructing a map of cities using only a mileage table:\n• First, calculate a 'difference score' between every pair of microbiome samples (0 = identical bacteria, 1 = completely different).\n• Next, place dots on a 2D map so ruler distances match those difference scores as closely as possible.",
-    good_for: "• Microbiome beta-diversity analysis using Bray-Curtis, UniFrac, or Jaccard dissimilarities\n• Ecological and clinical datasets where straight-line Euclidean distance is inappropriate",
+    basic_math: "Think of reconstructing a map of cities using only a mileage table:
+• First, calculate a 'difference score' between every pair of microbiome samples (0 = identical bacteria, 1 = completely different).
+• Next, place dots on a 2D map so ruler distances match those difference scores as closely as possible.",
+    good_for: "• Microbiome beta-diversity analysis using Bray-Curtis, UniFrac, or Jaccard dissimilarities
+• Ecological and clinical datasets where straight-line Euclidean distance is inappropriate",
     axes: "• X-Axis (PCoA Axis 1) & Y-Axis (PCoA Axis 2): Principal ordination coordinates.",
     points: "• Teal: Healthy Microbiome; Amber: Antibiotic-Treated; Crimson: IBD Dysbiosis.",
-    math: "1. Bray-Curtis D_ij = sum(|x_ik - x_jk|) / sum(x_ik + x_jk)\n2. Gower Double-Centering: B = -0.5 * H * D^2 * H",
+    math: [
+      "Bray–Curtis Dissimilarity:  Dᵢⱼ = ∑ₖ |xᵢ,ₖ − xⱼ,ₖ| / ∑ₖ (xᵢ,ₖ + xⱼ,ₖ)",
+      "Gower Double-Centering:  B = −½ H D² H"
+    ],
     hood: "Gower double-centering converts pairwise dissimilarities into inner products so eigendecomposition embeds non-Euclidean metrics into 2D.",
-    r_pkg: "• vegan: vegdist(method = 'bray') + cmdscale()\n• phyloseq: ordinate(method = 'PCoA')"
+    r_pkg: "• vegan: vegdist(method = 'bray') + cmdscale()
+• phyloseq: ordinate(method = 'PCoA')"
   },
   "Biplots (Loading + Score)": {
     category: "Dimensionality Reduction & Manifold Learning Embeddings",
     subtitle: "Joint overlay of sample scores and variable loading vectors explaining why samples separate.",
     sliderLabel: "Top Loading Vectors Shown", min: 3, max: 8, step: 1, def: 6,
-    basic_math: "Puts both the patients (dots) and the driving genes (arrows) onto the same map:\n• If an arrow labeled 'MYC' points toward the red patient cluster, those red patients have unusually high MYC levels.\n• Longer arrows = stronger influence; arrows pointing together rise and fall together.",
-    good_for: "• Interpreting which specific genes or biomarkers drive separation along PC1 and PC2\n• Identifying positively vs. negatively correlated variables",
+    basic_math: "Puts both the patients (dots) and the driving genes (arrows) onto the same map:
+• If an arrow labeled 'MYC' points toward the red patient cluster, those red patients have unusually high MYC levels.
+• Longer arrows = stronger influence; arrows pointing together rise and fall together.",
+    good_for: "• Interpreting which specific genes or biomarkers drive separation along PC1 and PC2
+• Identifying positively vs. negatively correlated variables",
     axes: "• Shared PC1 & PC2 coordinate plane displaying both sample scores and feature loading vectors.",
-    points: "• Colored Circles: Patient samples.\n• Labeled Arrows: Top driver genes (MYC, EGFR, IL6, CD8A, etc.).",
-    math: "1. Scores = U_2 * Sigma_2\n2. Loadings = V_2 * sqrt(Lambda_2)\n3. cos(theta_ab) approx Pearson r(a, b)",
+    points: "• Colored Circles: Patient samples.
+• Labeled Arrows: Top driver genes (MYC, EGFR, IL6, CD8A, etc.).",
+    math: [
+      "Sample Scores:  Scores = U₂ Σ₂",
+      "Variable Loadings:  Loadings = V₂ √Λ₂",
+      "Angle–Correlation Link:  cos(θₐ,ᵦ) ≈ Pearson r(a, b)"
+    ],
     hood: "Projecting any sample dot perpendicularly onto a gene arrow approximates that sample's standardized expression of that gene.",
-    r_pkg: "• factoextra: fviz_pca_biplot()\n• ggfortify: autoplot(prcomp_obj, loadings = TRUE)"
+    r_pkg: "• factoextra: fviz_pca_biplot()
+• ggfortify: autoplot(prcomp_obj, loadings = TRUE)"
   },
   "Scree Plots / Cumulative Variance Plots": {
     category: "Dimensionality Reduction & Manifold Learning Embeddings",
     subtitle: "Diagnostic curve of eigenvalues used to determine how many Principal Components to retain.",
     sliderLabel: "Signal-to-Noise Ratio", min: 0.5, max: 4.0, step: 0.3, def: 2.2,
-    basic_math: "Think of slicing a 100% pie of total information in your experiment:\n• Each blue bar shows what % of the pie that component captures (e.g., PC1 = 45%, PC2 = 25%).\n• The red line simply adds the bars together as you walk right (45% -> 70% -> 80%).\n• Where the bars flatten out (the 'elbow'), remaining components are mostly noise.",
-    good_for: "• Selecting the optimal number of Principal Components for downstream clustering or UMAP\n• Separating biological signal axes from random technical noise",
-    axes: "• X-Axis: Principal Component Rank (PC1 – PC8).\n• Y-Axis: Individual & Cumulative Variance Explained (%).",
-    points: "• Blue Bars: Individual PC variance %.\n• Crimson Line: Cumulative variance %.\n• Teal Dashed Line: 80% retention threshold.",
-    math: "1. %Var(PC_k) = (lambda_k / sum(lambda_j)) * 100\n2. CumVar(k) = sum_{m=1..k} %Var(PC_m)",
+    basic_math: "Think of slicing a 100% pie of total information in your experiment:
+• Each blue bar shows what % of the pie that component captures (e.g., PC1 = 45%, PC2 = 25%).
+• The red line simply adds the bars together as you walk right (45% -> 70% -> 80%).
+• Where the bars flatten out (the 'elbow'), remaining components are mostly noise.",
+    good_for: "• Selecting the optimal number of Principal Components for downstream clustering or UMAP
+• Separating biological signal axes from random technical noise",
+    axes: "• X-Axis: Principal Component Rank (PC1 – PC8).
+• Y-Axis: Individual & Cumulative Variance Explained (%).",
+    points: "• Blue Bars: Individual PC variance %.
+• Crimson Line: Cumulative variance %.
+• Teal Dashed Line: 80% retention threshold.",
+    math: [
+      "Individual Component Share:  %Var(PCₖ) = ( λₖ / ∑ⱼ λⱼ ) × 100",
+      "Cumulative Variance:  CumVar(k) = ∑ₘ₌₁ᵏ %Var(PCₘ)"
+    ],
     hood: "Named after geological 'scree' accumulating at the base of a cliff, the elbow marks where steep signal eigenvalues transition to flat noise.",
-    r_pkg: "• factoextra: fviz_eig()\n• PCAtools: findElbowPoint()"
+    r_pkg: "• factoextra: fviz_eig()
+• PCAtools: findElbowPoint()"
   },
   "t-SNE": {
     category: "Dimensionality Reduction & Manifold Learning Embeddings",
     subtitle: "Probabilistic nonlinear neighborhood embedding excelling at local single-cell cluster separation.",
     sliderLabel: "Perplexity (Local Scale)", min: 5, max: 45, step: 5, def: 20,
-    basic_math: "Imagine seating guests at wedding tables so close friends always sit together:\n• Each cell lists its closest 'best friends' in gene space (Perplexity sets how many friends each cell pays attention to).\n• t-SNE nudges dots until best friends sit tightly huddled in islands, while strangers are pushed far apart.",
-    good_for: "• Single-cell RNA-seq and CyTOF cell-type atlas visualization\n• Resolving nonlinear subpopulations that overlap in linear PCA",
+    basic_math: "Imagine seating guests at wedding tables so close friends always sit together:
+• Each cell lists its closest 'best friends' in gene space (Perplexity sets how many friends each cell pays attention to).
+• t-SNE nudges dots until best friends sit tightly huddled in islands, while strangers are pushed far apart.",
+    good_for: "• Single-cell RNA-seq and CyTOF cell-type atlas visualization
+• Resolving nonlinear subpopulations that overlap in linear PCA",
     axes: "• X & Y Axes: Nonlinear t-SNE embedding dimensions (arbitrary units).",
     points: "• Tightly separated islands representing distinct cell phenotypes.",
-    math: "1. High-D Gaussian affinities p_{j|i}\n2. Low-D Student-t affinities q_{ij}\n3. Minimize KL(P || Q) = sum p_{ij} log(p_{ij} / q_{ij})",
+    math: [
+      "High-D Gaussian Affinities:  pⱼ|ᵢ = exp(−‖xᵢ − xⱼ‖² / 2σᵢ²) / ∑ₖ≠ᵢ exp(−‖xᵢ − xₖ‖² / 2σᵢ²)",
+      "Low-D Student-t Affinities:  qᵢⱼ = (1 + ‖yᵢ − yⱼ‖²)⁻¹ / ∑ₖ≠ₗ (1 + ‖yₖ − yₗ‖²)⁻¹",
+      "Cost Function:  KL(P ‖ Q) = ∑ᵢ,ⱼ pᵢⱼ × log₂( pᵢⱼ / qᵢⱼ )"
+    ],
     hood: "Heavy-tailed Student-t affinities in 2D prevent crowding, meaning empty space between separated islands is NOT geometrically meaningful.",
-    r_pkg: "• Rtsne: Rtsne(X, perplexity = 30)\n• Seurat: RunTSNE() + DimPlot()"
+    r_pkg: "• Rtsne: Rtsne(X, perplexity = 30)
+• Seurat: RunTSNE() + DimPlot()"
   },
   "UMAP": {
     category: "Dimensionality Reduction & Manifold Learning Embeddings",
     subtitle: "Uniform Manifold Approximation & Projection preserving both local neighborhoods and global topology.",
     sliderLabel: "k-Nearest Neighbors (n_neighbors)", min: 4, max: 30, step: 2, def: 12,
-    basic_math: "Imagine peeling the curved skin off an orange and flattening it onto a table without tearing the connected paths:\n• Each cell connects elastic rubber bands to its 'k' nearest neighbors.\n• UMAP stretches and flattens that web onto 2D paper so both tight neighborhoods AND connecting bridges stay intact.",
-    good_for: "• Large-scale single-cell atlases (10,000 to 1,000,000+ cells)\n• Developmental trajectories and continuous cell-state transitions",
+    basic_math: "Imagine peeling the curved skin off an orange and flattening it onto a table without tearing the connected paths:
+• Each cell connects elastic rubber bands to its 'k' nearest neighbors.
+• UMAP stretches and flattens that web onto 2D paper so both tight neighborhoods AND connecting bridges stay intact.",
+    good_for: "• Large-scale single-cell atlases (10,000 to 1,000,000+ cells)
+• Developmental trajectories and continuous cell-state transitions",
     axes: "• X-Axis (UMAP-1) & Y-Axis (UMAP-2): Manifold coordinates preserving k-NN graph topology.",
     points: "• Cells embedded along continuous developmental manifolds.",
-    math: "1. Fuzzy edge weights w_{ij} = exp(-max(0, d(x_i, x_j) - rho_i) / sigma_i)\n2. Minimize Fuzzy Cross-Entropy",
+    math: [
+      "Fuzzy Edge Weights:  wᵢⱼ = exp( −max(0, d(xᵢ, xⱼ) − ρᵢ) / σᵢ )",
+      "Objective:  Minimize Fuzzy Set Cross-Entropy over k-NN graph"
+    ],
     hood: "Local metric normalization around each cell's k nearest neighbors preserves global trajectory geometry while scaling rapidly to huge datasets.",
-    r_pkg: "• uwot: umap(X, n_neighbors = 15)\n• Seurat: RunUMAP() + DimPlot()"
+    r_pkg: "• uwot: umap(X, n_neighbors = 15)
+• Seurat: RunUMAP() + DimPlot()"
   },
   "What is Euclidean Distance?": {
     category: "Clustering, Distance Metrics & Matrices",
     subtitle: "Foundational straight-line geometric distance metric underlying PCA, K-Means, and clustering.",
     sliderLabel: "Sample 2 Gene A Expression (X2)", min: 2.5, max: 9.5, step: 0.5, def: 7.5,
-    basic_math: "It is just the straight-line 'as the crow flies' distance from high-school triangle math (a^2 + b^2 = c^2):\n• Walk 3 steps right (dx = 3) and 4 steps up (dy = 4).\n• Square both numbers and add them: 3^2 + 4^2 = 9 + 16 = 25.\n• Take the square root: sqrt(25) = 5 steps straight across!",
-    good_for: "• Understanding how multivariate algorithms quantify geometric similarity between two samples\n• Standardized (Z-scored) expression profiles",
-    axes: "• X-Axis: Standardized Gene A Expression.\n• Y-Axis: Standardized Gene B Expression.",
-    points: "• Blue Circles: Sample 1 and Sample 2.\n• Crimson Hypotenuse: Straight-line Euclidean distance d.",
-    math: "1. dx = x_2 - x_1,   dy = y_2 - y_1\n2. d = sqrt((x_2 - x_1)^2 + (y_2 - y_1)^2)",
+    basic_math: "It is just the straight-line 'as the crow flies' distance from high-school triangle math (a^2 + b^2 = c^2):
+• Walk 3 steps right (dx = 3) and 4 steps up (dy = 4).
+• Square both numbers and add them: 3^2 + 4^2 = 9 + 16 = 25.
+• Take the square root: sqrt(25) = 5 steps straight across!",
+    good_for: "• Understanding how multivariate algorithms quantify geometric similarity between two samples
+• Standardized (Z-scored) expression profiles",
+    axes: "• X-Axis: Standardized Gene A Expression.
+• Y-Axis: Standardized Gene B Expression.",
+    points: "• Blue Circles: Sample 1 and Sample 2.
+• Crimson Hypotenuse: Straight-line Euclidean distance d.",
+    math: [
+      "Coordinate Deltas:  Δx = x₂ − x₁,    Δy = y₂ − y₁",
+      "Euclidean Distance:  d = √[ (x₂ − x₁)² + (y₂ − y₁)² ]"
+    ],
     hood: "Because differences are squared before summing, always Z-score standardize features so high-magnitude genes do not dominate low-magnitude genes.",
-    r_pkg: "• stats: dist(x, method = 'euclidean')\n• factoextra: fviz_dist()"
+    r_pkg: "• stats: dist(x, method = 'euclidean')
+• factoextra: fviz_dist()"
   },
   "Dendrograms": {
     category: "Clustering, Distance Metrics & Matrices",
     subtitle: "Hierarchical tree diagram illustrating nested agglomerative clustering and merge distances.",
     sliderLabel: "Tree Cut Threshold Height", min: 2.0, max: 9.5, step: 0.5, def: 5.5,
-    basic_math: "Build a family tree from the bottom up by pairing twins first:\n• Connect the two closest samples with a short bridge near the bottom.\n• Keep connecting the next closest pairs with higher bridges until everyone is linked.\n• Snip horizontally with scissors (red dashed line) to count clusters.",
-    good_for: "• Unsupervised subtype discovery across patient cohorts or bacterial strains\n• Visualizing nested hierarchical merge heights",
-    axes: "• X-Axis: Individual biological samples (leaves).\n• Y-Axis: Ward linkage dissimilarity merge height.",
-    points: "• Inverted U-Branches: Cluster merges.\n• Crimson Dashed Line: Horizontal tree-cut threshold.",
-    math: "1. Ward's Minimum-Variance Criterion: Delta_ESS(A, B)\n2. Greedy bottom-up merging across N - 1 steps",
+    basic_math: "Build a family tree from the bottom up by pairing twins first:
+• Connect the two closest samples with a short bridge near the bottom.
+• Keep connecting the next closest pairs with higher bridges until everyone is linked.
+• Snip horizontally with scissors (red dashed line) to count clusters.",
+    good_for: "• Unsupervised subtype discovery across patient cohorts or bacterial strains
+• Visualizing nested hierarchical merge heights",
+    axes: "• X-Axis: Individual biological samples (leaves).
+• Y-Axis: Ward linkage dissimilarity merge height.",
+    points: "• Inverted U-Branches: Cluster merges.
+• Crimson Dashed Line: Horizontal tree-cut threshold.",
+    math: [
+      "Ward's Minimum-Variance Merge:  ΔESS(A, B) = [ (n_A × n_B) / (n_A + n_B) ] × ‖μ_A − μ_B‖²",
+      "Agglomerative Steps:  Merge closest pair across N − 1 levels"
+    ],
     hood: "Always judge similarity between two samples by the Y-axis height of their lowest common ancestor node—never by horizontal leaf order.",
-    r_pkg: "• stats: hclust(dist(x), method = 'ward.D2')\n• dendextend: color_branches()"
+    r_pkg: "• stats: hclust(dist(x), method = 'ward.D2')
+• dendextend: color_branches()"
   },
   "Clustered Heatmap + Dendrogram": {
     category: "Clustering, Distance Metrics & Matrices",
     subtitle: "Two-way hierarchically clustered expression matrix revealing co-regulated gene modules.",
     sliderLabel: "Biological Noise Level (SD)", min: 0.2, max: 1.5, step: 0.1, def: 0.6,
-    basic_math: "Every row (gene) gets graded on a curve against its own average:\n• Subtract that gene's average across all samples, then divide by its spread (Z-score).\n• 0 (white) = average; +2 (red) = much higher; -2 (blue) = much lower.\n• Reorder rows and columns so matching color blocks cluster together.",
-    good_for: "• Publication-standard display of differentially expressed gene signatures\n• Discovering co-regulated gene modules and sample subtypes simultaneously",
-    axes: "• Top & Left Dendrograms: Hierarchical clustering trees.\n• Rows: Genes; Columns: Samples.",
+    basic_math: "Every row (gene) gets graded on a curve against its own average:
+• Subtract that gene's average across all samples, then divide by its spread (Z-score).
+• 0 (white) = average; +2 (red) = much higher; -2 (blue) = much lower.
+• Reorder rows and columns so matching color blocks cluster together.",
+    good_for: "• Publication-standard display of differentially expressed gene signatures
+• Discovering co-regulated gene modules and sample subtypes simultaneously",
+    axes: "• Top & Left Dendrograms: Hierarchical clustering trees.
+• Rows: Genes; Columns: Samples.",
     points: "• Matrix Tiles: Row-standardized Z-score expression (Red = High, Blue = Low).",
-    math: "1. Row Z-Score: Z_ij = (X_ij - mu_row(i)) / sd_row(i)\n2. Two-way hierarchical leaf permutation",
+    math: [
+      "Row-Wise Z-Score:  Zᵢ,ⱼ = ( Xᵢ,ⱼ − μ_row(i) ) / sd_row(i)",
+      "Matrix Ordering:  Two-way hierarchical leaf permutation on rows & columns"
+    ],
     hood: "Row-wise Z-scoring prevents constitutively abundant housekeeping genes from washing out fold changes in lower-abundance transcription factors.",
-    r_pkg: "• ComplexHeatmap: Heatmap()\n• pheatmap: pheatmap(mat, scale = 'row')"
+    r_pkg: "• ComplexHeatmap: Heatmap()
+• pheatmap: pheatmap(mat, scale = 'row')"
   },
   "Jaccard Similarity Matrix": {
     category: "Clustering, Distance Metrics & Matrices",
     subtitle: "Pairwise set-overlap matrix quantifying shared membership between binary gene sets or species lists.",
     sliderLabel: "Pathway Overlap Density", min: 0.2, max: 1.0, step: 0.1, def: 0.6,
-    basic_math: "Think of comparing two grocery lists:\n• Count how many items appear on BOTH lists (the overlap).\n• Divide by the total number of unique items across both lists combined.\n• Example: 5 shared genes out of 15 total unique genes = 5 / 15 = 0.33 (33% overlap).",
-    good_for: "• Identifying redundant Gene Ontology (GO) and KEGG pathways\n• Comparing binary mutation or TCR clonotype lists",
+    basic_math: "Think of comparing two grocery lists:
+• Count how many items appear on BOTH lists (the overlap).
+• Divide by the total number of unique items across both lists combined.
+• Example: 5 shared genes out of 15 total unique genes = 5 / 15 = 0.33 (33% overlap).",
+    good_for: "• Identifying redundant Gene Ontology (GO) and KEGG pathways
+• Comparing binary mutation or TCR clonotype lists",
     axes: "• Rows & Columns: Enriched biological pathways (INF-g, TNF-a, JAK-STAT3, Cell Cycle, DNA Repair, OxPhos).",
     points: "• Matrix Tiles: Pairwise Jaccard Index J(A, B) from 0.00 to 1.00.",
-    math: "J(A, B) = |A intersect B| / |A union B| in [0, 1]",
+    math: [
+      "Jaccard Similarity Index:  J(A, B) = |A ∩ B| / |A ∪ B|  ∈ [ 0 , 1 ]"
+    ],
     hood: "Jaccard ignores 'double zeros' (genes absent from both pathways), preventing small pathways from appearing artificially identical.",
-    r_pkg: "• vegan: vegdist(mat, method = 'jaccard')\n• enrichplot: pairwise_termsim(method = 'JC')"
+    r_pkg: "• vegan: vegdist(mat, method = 'jaccard')
+• enrichplot: pairwise_termsim(method = 'JC')"
   },
   "Dissimilarity Matrix": {
     category: "Clustering, Distance Metrics & Matrices",
     subtitle: "Symmetric N x N sample-by-sample distance heatmap revealing block-diagonal cohort structure.",
     sliderLabel: "Between-Group Separation", min: 0.4, max: 4.5, step: 0.3, def: 2.5,
-    basic_math: "Works just like the mileage grid in the corner of a road atlas:\n• Every row is a patient and every column is the exact same list of patients.\n• The diagonal line down the middle is always 0 because a patient has zero distance from themselves.\n• Dark squares along the diagonal show patients in the same group look very similar.",
-    good_for: "• Verifying within-cohort sample reproducibility and spotting swapped specimens\n• Inspecting full-dimensional distances prior to PCoA or PERMANOVA",
+    basic_math: "Works just like the mileage grid in the corner of a road atlas:
+• Every row is a patient and every column is the exact same list of patients.
+• The diagonal line down the middle is always 0 because a patient has zero distance from themselves.
+• Dark squares along the diagonal show patients in the same group look very similar.",
+    good_for: "• Verifying within-cohort sample reproducibility and spotting swapped specimens
+• Inspecting full-dimensional distances prior to PCoA or PERMANOVA",
     axes: "• Rows & Columns: Individual patient samples ordered by cohort.",
     points: "• Tiles: Pairwise Euclidean distance D_ij (Dark = similar, Bright = dissimilar).",
-    math: "D_ij = sqrt(sum_k (Z_ik - Z_jk)^2),   D_ii = 0",
+    math: [
+      "Pairwise Distance Matrix:  Dᵢⱼ = √[ ∑ₖ (Zᵢ,ₖ − Zⱼ,ₖ)² ],    Dᵢᵢ = 0"
+    ],
     hood: "Because distances are computed in full p-dimensional space without 2D projection distortion, sample swaps appear immediately as bright stripes.",
-    r_pkg: "• factoextra: fviz_dist()\n• vegan: adonis2() (PERMANOVA)"
+    r_pkg: "• factoextra: fviz_dist()
+• vegan: adonis2() (PERMANOVA)"
   },
   "Adjacency Matrices & Force-Directed Network Graphs": {
     category: "Networks, Multivariate & Flow Visualizations",
     subtitle: "Dual representation of graph topology: exact algebraic matrix vs. spring-embedded node-link network.",
     sliderLabel: "Edge Correlation Cutoff (tau)", min: 0.35, max: 0.85, step: 0.05, def: 0.55,
-    basic_math: "Two ways of showing the exact same friendship network:\n• Left (Adjacency Matrix): A grid where colored squares mark connected gene pairs.\n• Right (Force-Directed Graph): Every gene pushes others away like a magnet, while edges pull connected partners together like rubber bands.",
-    good_for: "• Gene co-expression networks (WGCNA) and protein-protein interaction graphs\n• Identifying hub genes and signaling modules",
-    axes: "• Left: Gene x Gene Adjacency Matrix.\n• Right: Force-directed equilibrium layout.",
-    points: "• Nodes: Genes (Blue = Interferon module; Crimson = Cell-Cycle module).\n• Edges: Correlations exceeding cutoff tau.",
-    math: "1. A_ij = W_ij if |W_ij| >= tau else 0\n2. Fruchterman-Reingold spring-repulsion equilibrium",
+    basic_math: "Two ways of showing the exact same friendship network:
+• Left (Adjacency Matrix): A grid where colored squares mark connected gene pairs.
+• Right (Force-Directed Graph): Every gene pushes others away like a magnet, while edges pull connected partners together like rubber bands.",
+    good_for: "• Gene co-expression networks (WGCNA) and protein-protein interaction graphs
+• Identifying hub genes and signaling modules",
+    axes: "• Left: Gene x Gene Adjacency Matrix.
+• Right: Force-directed equilibrium layout.",
+    points: "• Nodes: Genes (Blue = Interferon module; Crimson = Cell-Cycle module).
+• Edges: Correlations exceeding cutoff tau.",
+    math: [
+      "Thresholded Adjacency Entry:  Aᵢⱼ = Wᵢⱼ  if |Wᵢⱼ| ≥ τ,   else 0",
+      "Spring-Repulsion Layout:  Fruchterman–Reingold equilibrium"
+    ],
     hood: "Adjacency matrices scale cleanly to dense graphs without edge crossings, while force-directed layouts visually highlight modular clusters.",
-    r_pkg: "• igraph: layout_with_fr()\n• ggraph: ggraph(layout = 'fr')"
+    r_pkg: "• igraph: layout_with_fr()
+• ggraph: ggraph(layout = 'fr')"
   },
   "Bubble Plot": {
     category: "Networks, Multivariate & Flow Visualizations",
     subtitle: "Four-dimensional quantitative chart encoding X, Y, marker area, and color simultaneously.",
     sliderLabel: "Minimum Hit Gene Count", min: 5, max: 35, step: 5, def: 15,
-    basic_math: "Packs 4 pieces of information into every circle:\n• Left/Right (Gene Ratio): Fraction of pathway genes changed.\n• Bubble Size (Area): Bigger circle = more genes hit.\n• Bubble Color: Warmer color = stronger statistical significance (-Log10 FDR).",
+    basic_math: "Packs 4 pieces of information into every circle:
+• Left/Right (Gene Ratio): Fraction of pathway genes changed.
+• Bubble Size (Area): Bigger circle = more genes hit.
+• Bubble Color: Warmer color = stronger statistical significance (-Log10 FDR).",
     good_for: "• Gene Set Enrichment Analysis (GSEA), GO, and KEGG pathway over-representation results",
-    axes: "• X-Axis: Gene Ratio (k / M).\n• Y-Axis: Enriched KEGG signaling pathways.",
-    points: "• Bubble Area: Proportional to hit gene count k.\n• Color: -Log10 Adjusted P-Value.",
-    math: "1. Hypergeometric over-representation test\n2. Perceptual Area Scaling: Area A proportional to k => radius r proportional to sqrt(k)",
+    axes: "• X-Axis: Gene Ratio (k / M).
+• Y-Axis: Enriched KEGG signaling pathways.",
+    points: "• Bubble Area: Proportional to hit gene count k.
+• Color: -Log10 Adjusted P-Value.",
+    math: [
+      "Gene Ratio:  Ratio = k / M",
+      "Area-Proportional Radius:  Area(A) ∝ k   ⇒   radius(r) ∝ √k"
+    ],
     hood: "Always scale circle AREA—never radius—proportionally to count k so a 2x larger gene set does not appear 4x larger visually.",
-    r_pkg: "• clusterProfiler & enrichplot: dotplot()\n• ggplot2: scale_size_area()"
+    r_pkg: "• clusterProfiler & enrichplot: dotplot()
+• ggplot2: scale_size_area()"
   },
   "Radial Plots (Cobweb Plots)": {
     category: "Networks, Multivariate & Flow Visualizations",
     subtitle: "Polar multi-axis polygon comparing multivariate performance profiles across standardized metrics.",
     sliderLabel: "Compound B CNS Permeability", min: 0.3, max: 1.0, step: 0.05, def: 0.92,
-    basic_math: "Like a video-game character stat wheel (Potency, Selectivity, Safety):\n• Every spoke is scaled from 0% (center = worst) to 100% (outer ring = best).\n• Connect each drug's score across all 6 spokes to spot trade-offs immediately.",
+    basic_math: "Like a video-game character stat wheel (Potency, Selectivity, Safety):
+• Every spoke is scaled from 0% (center = worst) to 100% (outer ring = best).
+• Connect each drug's score across all 6 spokes to spot trade-offs immediately.",
     good_for: "• Medicinal chemistry lead-compound optimization across potency, selectivity, stability, and safety",
     axes: "• 6 Polar Spokes normalized to [0.0, 1.0].",
     points: "• Blue Polygon: Compound A (High Potency); Crimson Polygon: Compound B (CNS Penetrant).",
-    math: "theta_k = (2 * pi * k) / M,   x_k = r_k * sin(theta_k),   y_k = r_k * cos(theta_k)",
+    math: [
+      "Spoke Angle:  θₖ = (2π × k) / M",
+      "Cartesian Projection:  xₖ = rₖ × sin(θₖ),    yₖ = rₖ × cos(θₖ)"
+    ],
     hood: "Radial plots highlight multi-metric trade-offs cleanly, though polygon area depends on spoke ordering.",
-    r_pkg: "• fmsb: radarchart()\n• ggradar: ggradar()"
+    r_pkg: "• fmsb: radarchart()
+• ggradar: ggradar()"
   },
   "Parallel Coordinates Plot": {
     category: "Networks, Multivariate & Flow Visualizations",
     subtitle: "Multi-axis line-profile visualization tracking individual samples across many continuous variables.",
     sliderLabel: "Within-Cohort Line Spread", min: 0.02, max: 0.14, step: 0.02, def: 0.06,
-    basic_math: "Instead of perpendicular X and Y rulers, stand 6 rulers side-by-side vertically:\n• Scale each ruler from 0 (lowest) to 1 (highest).\n• Trace each patient's expression across all 6 genes like a connect-the-dots line.",
+    basic_math: "Instead of perpendicular X and Y rulers, stand 6 rulers side-by-side vertically:
+• Scale each ruler from 0 (lowest) to 1 (highest).
+• Trace each patient's expression across all 6 genes like a connect-the-dots line.",
     good_for: "• Visualizing multi-gene biomarker signatures across cohorts without compressing dimensions",
     axes: "• 6 Parallel Vertical Gene Axes (IL6, TNF, CXCL10, MKI67, TOP2A, BIRC5) scaled to [0, 1].",
     points: "• Polylines: Individual patients (Teal = Healthy, Blue = Early Stage, Crimson = Metastatic).",
-    math: "x'_{ij} = (x_{ij} - min_i(x_{ij})) / (max_i(x_{ij}) - min_i(x_{ij}))",
+    math: [
+      "Min–Max Axis Scaling:  x'ᵢ,ⱼ = [ xᵢ,ⱼ − minᵢ(xᵢ,ⱼ) ] / [ maxᵢ(xᵢ,ⱼ) − minᵢ(xᵢ,ⱼ) ]"
+    ],
     hood: "Parallel bundles between adjacent axes indicate positive correlation; dense 'X' crossings reveal negative correlation.",
-    r_pkg: "• GGally: ggparcoord(scale = 'uniminmax')\n• parcoords: parcoords()"
+    r_pkg: "• GGally: ggparcoord(scale = 'uniminmax')
+• parcoords: parcoords()"
   },
   "Alluvial": {
     category: "Networks, Multivariate & Flow Visualizations",
     subtitle: "Flow diagram illustrating categorical state transitions and proportional composition over time.",
     sliderLabel: "Day 28 Exhaustion Expansion (%)", min: 35, max: 80, step: 5, def: 62,
-    basic_math: "Think of tracking 100% of your cells like water flowing through branching pipes across Day 0, Day 7, and Day 28:\n• Every vertical column adds up to 100%.\n• The thickness of each flowing ribbon equals the exact % of cells that switched from one state to another.",
-    good_for: "• Longitudinal single-cell clonal lineage tracking (TCR-seq CD8+ T-cell fate)\n• Clinical treatment-line switches across timepoints",
-    axes: "• X-Axis: Longitudinal Timepoints (Day 0, Day 7, Day 28).\n• Y-Axis: Cumulative Clonal Proportion (%).",
-    points: "• Strata Blocks: Cyan = Naive, Teal = Effector, Crimson = Exhausted.\n• Cubic Bezier Ribbons: Proportional state transitions.",
-    math: "1. Transition Matrix T_{a -> b}\n2. Cubic Bezier Splines B(s) conserving stratum heights",
+    basic_math: "Think of tracking 100% of your cells like water flowing through branching pipes across Day 0, Day 7, and Day 28:
+• Every vertical column adds up to 100%.
+• The thickness of each flowing ribbon equals the exact % of cells that switched from one state to another.",
+    good_for: "• Longitudinal single-cell clonal lineage tracking (TCR-seq CD8+ T-cell fate)
+• Clinical treatment-line switches across timepoints",
+    axes: "• X-Axis: Longitudinal Timepoints (Day 0, Day 7, Day 28).
+• Y-Axis: Cumulative Clonal Proportion (%).",
+    points: "• Strata Blocks: Cyan = Naive, Teal = Effector, Crimson = Exhausted.
+• Cubic Bezier Ribbons: Proportional state transitions.",
+    math: [
+      "State Transition Matrix:  T_{a → b} = P(State_{t+1} = b | State_t = a)",
+      "Flow Ribbons:  Cubic Bézier splines conserving stratum proportions"
+    ],
     hood: "Unlike stacked bar charts, alluvial flows reveal which ancestral population gave rise to each downstream cell state.",
-    r_pkg: "• ggalluvial: geom_alluvium() + geom_stratum()\n• alluvial: alluvial()"
+    r_pkg: "• ggalluvial: geom_alluvium() + geom_stratum()
+• alluvial: alluvial()"
   }
 };
 
@@ -970,6 +1239,29 @@ function getFolderSVG(color) {
     <rect x="4" y="11" width="53" height="35" rx="2" fill="${color}" stroke="#120524" stroke-width="2"/>
     <line x1="7" y1="14" x2="54" y2="14" stroke="#FFFFFF" stroke-width="1.5"/>
     <rect x="12" y="24" width="24" height="6" fill="#FFFFFF" stroke="#120524" stroke-width="1.5"/>
+  </svg>`;
+}
+
+function getSimpleMathSVG(size = 16, strokeColor = "#120524") {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 8V28M8 18H28" stroke="${strokeColor}" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M38 18H56" stroke="${strokeColor}" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M11 39L25 53M25 39L11 53" stroke="${strokeColor}" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M38 41H56M38 51H56" stroke="${strokeColor}" stroke-width="7.5" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function getSimpleInfoSVG(size = 16, strokeColor = "#120524") {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M32 15C24 10 13 9 6 11V50C13 48 24 49 32 54C40 49 51 48 58 50V11C51 9 40 10 32 15Z" stroke="${strokeColor}" stroke-width="5.5" stroke-linejoin="round"/>
+    <path d="M32 15V54" stroke="${strokeColor}" stroke-width="5.5" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function getSimpleGraphSVG(size = 16, strokeColor = "#120524") {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M10 10V54H54" stroke="${strokeColor}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 38L31 24L40 34L52 15" stroke="${strokeColor}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
 }
 
@@ -1025,6 +1317,10 @@ function getMiniSVG(name) {
   return `<svg width="56" height="44" viewBox="0 0 56 44" xmlns="http://www.w3.org/2000/svg"><rect x="0.5" y="0.5" width="55" height="43" fill="#FFFFFF" stroke="#120524" stroke-width="1.5"/>${s}</svg>`;
 }
 
+function formatFormulaBlock(lines) {
+  return lines.map(line => `<div class="formula-block">${line}</div>`).join("");
+}
+
 // ============================================================================
 // WINDOW MANAGER & INTERACTIVE CHART ENGINE
 // ============================================================================
@@ -1041,14 +1337,12 @@ function getWindowTitleBadge(id, title) {
     return `<span style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="13" viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg"><path d="M4 11 L4 6 L24 6 L28 11 Z" fill="#FDE910" stroke="#120524" stroke-width="3"/><rect x="4" y="11" width="53" height="35" rx="2" fill="#00F5D4" stroke="#120524" stroke-width="3"/></svg><span>${title}</span></span>`;
   }
   if (id.startsWith("math-")) {
-    return `<span style="display:inline-flex;align-items:center;gap:6px;"><span>∑</span><span>${title}</span></span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:6px;">${getSimpleMathSVG(15, "#120524")}<span>${title}</span></span>`;
   }
   if (id.startsWith("guide-")) {
-    return `<span style="display:inline-flex;align-items:center;gap:6px;"><span>📖</span><span>${title}</span></span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:6px;">${getSimpleInfoSVG(15, "#120524")}<span>${title}</span></span>`;
   }
-  const plotName = id.startsWith("viewer-") ? decodeURIComponent(id.replace("viewer-", "").replace(/_/g, " ")) : title;
-  const matchedPlot = Object.keys(PLOTS).find(k => k.replace(/\W+/g, "_") === id.replace("viewer-", "")) || title;
-  return `<span style="display:inline-flex;align-items:center;gap:6px;">${getMiniSVG(matchedPlot).replace('width="56" height="44"', 'width="18" height="14"')}<span>${title}</span></span>`;
+  return `<span style="display:inline-flex;align-items:center;gap:6px;">${getSimpleGraphSVG(15, "#FFFFFF")}<span>${title}</span></span>`;
 }
 
 function createWindow({ id, title, barBg, barFg, left, top, width, height, bodyHTML }) {
@@ -1210,7 +1504,6 @@ function openPlotWorkspace(plotName) {
     return;
   }
 
-  // Open all three windows unmaximized & visible side-by-side simultaneously
   let vLeft = "2%", vTop = "2%", vW = "49%", vH = "94%";
   let mLeft = "52%", mTop = "2%", mW = "46%", mH = "29%";
   let gLeft = "52%", gTop = "33%", gW = "46%", gH = "63%";
@@ -1227,7 +1520,6 @@ function openPlotWorkspace(plotName) {
   }
   openPlotCount++;
 
-  // 1. Simple Math Explainer window (opened visible, not minimized)
   createWindow({
     id: "math-" + slug,
     title: plotName + ": Simple Math Explainer",
@@ -1240,12 +1532,11 @@ function openPlotWorkspace(plotName) {
     bodyHTML: `<div class="simple-math-body">${meta.basic_math}</div>`
   });
 
-  // 2. Figure Guide & Formulas window (opened visible, not minimized)
   const cards = [
     ["WHAT THIS PLOT IS GOOD FOR", meta.good_for, "#00F5D4", "#120524", false],
     ["WHAT THE AXES REPRESENT", meta.axes, "#FFA600", "#120524", false],
     ["WHAT EACH DATA POINT REPRESENTS", meta.points, "#FF00D6", "#120524", false],
-    ["MATHEMATICAL PROCESSING & FORMULAS", meta.math, "#4A007E", "#FFFFFF", true],
+    ["MATHEMATICAL PROCESSING & FORMULAS", formatFormulaBlock(meta.math), "#4A007E", "#FFFFFF", true],
     ["UNDER THE HOOD: MATHEMATICAL INTUITION", meta.hood, "#00F58D", "#120524", false],
     ["RELEVANT R PACKAGES", meta.r_pkg, "#FDE910", "#120524", false]
   ].map(([t, b, bg, fg, isF]) => `
@@ -1267,7 +1558,6 @@ function openPlotWorkspace(plotName) {
     bodyHTML: cards
   });
 
-  // 3. Main Figure Viewer + Descriptive Slider Sandbox (opened normal, not maximized)
   const viewerWin = createWindow({
     id: "viewer-" + slug,
     title: plotName,
@@ -1671,7 +1961,7 @@ function drawPlotCanvas(slug, paramVal) {
       { label: "95% Limits of Agreement", color: crimson, line: true }
     ], pad.l + 10, pad.t + 8);
   }
-  // 8. KAPLAN-MEIER SURVIVAL CURVES (STEP FUNCTIONS + CENSORED TICKS)
+  // 8. KAPLAN-MEIER SURVIVAL CURVES
   else if (plotName === "Kaplan-Meier Survival Curves") {
     const hr = paramVal;
     const { pad, toX, toY } = setupFrame({
@@ -1741,7 +2031,7 @@ function drawPlotCanvas(slug, paramVal) {
     });
     drawLegend([{ label: "Upregulated", color: crimson }, { label: "Downregulated", color: blue }, { label: "NS", color: "#999999" }], pad.l + 10, pad.t + 8);
   }
-  // 10. MA PLOT VS. VOLCANO PLOT (TRUE SIDE-BY-SIDE DUAL PANEL)
+  // 10. MA PLOT VS. VOLCANO PLOT
   else if (plotName === "MA Plot vs. Volcano Plot") {
     const fcCut = paramVal;
     const halfW = Math.floor(W / 2);
@@ -1759,7 +2049,6 @@ function drawPlotCanvas(slug, paramVal) {
       return { A, M, negLogP, sig };
     });
 
-    // Left Panel: MA Plot
     ctx.fillStyle = ink; ctx.font = "bold 12px Consolas, monospace"; ctx.textAlign = "center";
     ctx.fillText("MA Plot (Abundance vs. FC)", pad.l + pw / 2, 22);
     ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
@@ -1776,7 +2065,6 @@ function drawPlotCanvas(slug, paramVal) {
       ctx.beginPath(); ctx.arc(x, y, g.sig ? 3.2 : 2.2, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Right Panel: Volcano Plot
     const rOff = halfW;
     ctx.fillStyle = ink; ctx.font = "bold 12px Consolas, monospace"; ctx.textAlign = "center";
     ctx.fillText("Volcano Plot (FC vs. FDR)", rOff + pad.l + pw / 2, 22);
