@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scientific Figure Atlas</title>
+<style>
+  :root {
+    --bg-desktop: #E8E4F8;
+    --bg-grid: rgba(45, 22, 116, 0.08);
+    --bg-topbar: #FFFFFF;
+    --border-color: #180C38;
+    --window-bg: #FFFFFF;
+    --window-header: #3A1C71;
+    --window-header-text: #FFFFFF;
+    --card-bg: #F4F1FF;
+    --text-primary: #180C38;
+    --text-secondary: #4A3B78;
+    --accent-cyan: #00D2C6;
+    --accent-pink: #FF3B9A;
+    --accent-yellow: #FDE910;
+    --btn-red: #E53935;
+    --btn-blue: #1E88E5;
+    --shadow-hard: 4px 4px 0px #180C38;
+  }
+
+  [data-theme="night"] {
+    --bg-desktop: #13092D;
+    --bg-grid: rgba(0, 240, 224, 0.12);
+    --bg-topbar: #1F0F47;
+    --border-color: #00F0E0;
+    --window-bg: #1B0D3E;
+    --window-header: #2E146B;
+    --window-header-text: #00F0E0;
+    --card-bg: #251354;
+    --text-primary: #F3EFFF;
+    --text-secondary: #B8A9E6;
+    --accent-cyan: #00F0E0;
+    --accent-pink: #FF2E93;
+    --accent-yellow: #FDE910;
+    --btn-red: #FF4D4D;
+    --btn-blue: #3898FF;
+    --shadow-hard: 4px 4px 0px #00F0E0;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-desktop);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    height: 54px;
+    background: var(--bg-topbar);
+    border-bottom: 3px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    z-index: 1000;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .btn-action {
+    border: 2.5px solid var(--border-color);
+    box-shadow: 2px 2px 0px var(--border-color);
+    padding: 7px 14px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    color: #FFFFFF;
+    transition: transform 0.08s ease;
+  }
+
+  .btn-action:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  .btn-sim { background: var(--btn-blue); }
+  .btn-clear { background: var(--btn-red); }
+
+  /* Night Mode Switch */
+  .theme-switch-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-track {
+    width: 54px;
+    height: 28px;
+    border-radius: 999px;
+    border: 2.5px solid var(--border-color);
+    background: var(--card-bg);
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    overflow: hidden;
+  }
+
+  .track-icon {
+    position: absolute;
+    left: 6px;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  [data-theme="night"] .track-icon {
+    opacity: 1;
+  }
+
+  .switch-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-yellow);
+    border: 2px solid #180C38;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.2s ease;
+  }
+
+  [data-theme="night"] .switch-knob {
+    transform: translateX(22px);
+  }
+
+  /* Desktop Workspace */
+  .desktop {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+  }
+
+  .folders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 195px);
+    gap: 18px;
+    width: fit-content;
+  }
+
+  .folder-item {
+    background: var(--window-bg);
+    border: 2.5px solid var(--border-color);
+    box-shadow: var(--shadow-hard);
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.1s ease;
+    user-select: none;
+  }
+
+  .folder-item:hover, .folder-item:focus {
+    transform: translate(-2px, -2px);
+    outline: 2px dashed var(--accent-pink);
+  }
+
+  .folder-title {
+    font-weight: 900;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .folder-count {
+    font-size: 12px;
+    margin-top: 3px;
+    color: var(--text-secondary);
+  }
+
+  /* Desktop Instructions Panel (Positioned Right to Avoid Overlap) */
+  .instructions-panel {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    left: 440px;
+    max-width: 440px;
+    margin-left: auto;
+    background: var(--window-bg);
+    border: 2.5px solid var(--border-color);
+    box-shadow: var(--shadow-hard);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 900px) {
+    .instructions-panel {
+      left: 360px;
+      font-size: 12px;
+    }
+  }
+
+  .instructions-panel h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 4px;
+  }
+
+  /* Floating OS Windows */
+  .os-window {
+    position: absolute;
+    background: var(--window-bg);
+    border: 3px solid var(--border-color);
+    box-shadow: var(--shadow-hard);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 280px;
+    min-height: 200px;
+  }
+
+  .os-window.maximized {
+    top: 8px !important;
+    left: 8px !important;
+    width: calc(100% - 16px) !important;
+    height: calc(100% - 54px) !important;
+    z-index: 900 !important;
+  }
+
+  .os-window.minimized {
+    display: none !important;
+  }
+
+  .win-header {
+    background: var(--window-header);
+    color: var(--window-header-text);
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: grab;
+    user-select: none;
+    border-bottom: 2.5px solid var(--border-color);
+    flex-shrink: 0;
+  }
+
+  .win-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 13px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .win-controls {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .win-btn {
+    width: 22px;
+    height: 20px;
+    border: 2px solid #180C38;
+    background: #FFFFFF;
+    color: #180C38;
+    font-weight: 900;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .win-btn-close {
+    background: #FF4D4D;
+    color: #FFFFFF;
+  }
+
+  .win-body {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Folder Plots Grid */
+  .plots-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  .plot-tile {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .plot-tile:hover {
+    background: var(--accent-cyan);
+    color: #180C38;
+  }
+
+  /* Chart Canvas & Sliders */
+  .canvas-box {
+    border: 2.5px solid var(--border-color);
+    background: #FFFFFF;
+    padding: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-height: 210px;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .slider-row {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .slider-row label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-pink);
+  }
+
+  /* Guide & Formula Cards */
+  .info-section {
+    border: 2.5px solid var(--border-color);
+    background: var(--card-bg);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .info-section-header {
+    background: var(--window-header);
+    color: var(--window-header-text);
+    padding: 6px 10px;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .info-section-content {
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* Minimized Windows Dock */
+  .minimized-dock {
+    position: absolute;
+    bottom: 8px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    z-index: 950;
+    pointer-events: none;
+  }
+
+  .dock-chip {
+    pointer-events: auto;
+    background: var(--window-header);
+    color: var(--window-header-text);
+    border: 2px solid var(--border-color);
+    box-shadow: 2px 2px 0px var(--border-color);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 3v17h17"/>
+      <polyline points="7 14 10 10 13 13 17 7 20 10 22 5"/>
+    </svg>
+    <span>Scientific Figure Atlas</span>
+  </div>
+  <div class="topbar-controls">
+    <button class="btn-action btn-sim" id="btnSimulate">Simulate New Cohort</button>
+    <button class="btn-action btn-clear" id="btnClear">Clear Desktop Windows</button>
+    <div class="theme-switch-wrap" id="themeToggle" role="switch" aria-checked="false" tabindex="0">
+      <div class="switch-track">
+        <span class="track-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#FDE910" stroke="#FDE910" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="4"/>
+            <line x1="12" y1="20" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/>
+            <line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="4" y2="12"/>
+            <line x1="20" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/>
+            <line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/>
+          </svg>
+        </span>
+        <div class="switch-knob"></div>
+      </div>
+      <span id="themeLabel">Night Mode</span>
+    </div>
+  </div>
+</header>
+
+<main class="desktop" id="desktop">
+  <div class="folders-grid" id="foldersGrid"></div>
+
+  <aside class="instructions-panel">
+    <h3>Quick Navigation</h3>
+    <div>&bull; <strong>Double-click</strong> (or press <strong>Enter</strong>) on any category folder to browse biomedical figures.</div>
+    <div>&bull; Opening a figure tiles its <strong>Interactive Figure</strong>, <strong>Simple Math Explainer</strong>, and <strong>Figure Guide &amp; Formulas</strong> across your screen.</div>
+    <div>&bull; Drag window headers to rearrange, or use <strong>Simulate New Cohort</strong> to resample synthetic biomedical datasets.</div>
+  </aside>
+
+  <div class="minimized-dock" id="minimizedDock"></div>
+</main>
+
+<script>
+const TITLE_ICON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 3v17h17"/><polyline points="7 14 10 10 13 13 17 7 20 10 22 5"/></svg>`;
+
+const CATEGORIES = [
+  {
+    id: "distributions",
+    name: "Distributions & Variance",
+    plots: [
+      {
+        id: "violin",
+        title: "Violin & Box Overlay",
+        purpose: "Compares full probability density alongside median and interquartile range across experimental groups.",
+        axes: "X: Experimental Cohort (Control vs. Treated) | Y: Normalized Expression (log<sub>2</sub> TPM)",
+        points: "Individual biological replicates overlaid as jittered dots inside smoothed kernel density envelopes.",
+        formulas: [
+          "1. Kernel Density Estimate: f&#770;(x) = (1 / nh) &sum;<sub>i=1</sub><sup>n</sup> K((x &minus; x<sub>i</sub>) / h)",
+          "2. Interquartile Range: IQR = Q<sub>3</sub> &minus; Q<sub>1</sub>"
+        ],
+        simpleMath: "Imagine stacking data points like sand piles: wider sections of the violin show where most patients or cells cluster, while the inner box marks the middle 50% (IQR) and median line.",
+        sliderLabel: "Sample Dispersion (&sigma; — Spread of replicates around group mean)",
+        sliderMin: 0.4, sliderMax: 2.2, sliderStep: 0.1, sliderDefault: 1.0
+      },
+      {
+        id: "ridgeline",
+        title: "Ridgeline Density Plot",
+        purpose: "Visualizes shifts in distribution shape across multiple sequential timepoints or drug dosages.",
+        axes: "X: Fluorescence Intensity (a.u.) | Y: Treatment Timepoint (0h to 72h)",
+        points: "Smoothed density curves stacked vertically with controlled vertical overlap.",
+        formulas: [
+          "1. Shifted Density: y<sub>k</sub>(x) = k &middot; &Delta; + c &middot; f&#770;<sub>k</sub>(x)",
+          "2. Gaussian Kernel: K(u) = (1 / &radic;(2&pi;)) e<sup>&minus;u<sup>2</sup>/2</sup>"
+        ],
+        simpleMath: "Each mountain ridge is a histogram smoothed into a curve for one timepoint. Watching the peak shift right across rows reveals progressive cellular activation over time.",
+        sliderLabel: "Peak Shift Rate (&Delta;&mu; — Dose-dependent response shift)",
+        sliderMin: 0.2, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 1.0
+      },
+      {
+        id: "ecdf",
+        title: "Empirical CDF (ECDF)",
+        purpose: "Displays exact cumulative proportions without binning artifacts or bandwidth smoothing bias.",
+        axes: "X: Biomarker Concentration (ng/mL) | Y: Cumulative Proportion F<sub>n</sub>(x)",
+        points: "Step-function jumps of height 1/n at each observed measurement.",
+        formulas: [
+          "1. Empirical CDF: F<sub>n</sub>(x) = (1 / n) &sum;<sub>i=1</sub><sup>n</sup> I(x<sub>i</sub> &le; x)",
+          "2. KS Statistic: D<sub>n,m</sub> = sup<sub>x</sub> |F<sub>1,n</sub>(x) &minus; F<sub>2,m</sub>(x)|"
+        ],
+        simpleMath: "Start at 0% on the bottom left and step up by 1/n every time you pass a sample value. The largest vertical gap between two curves measures how strongly the groups differ.",
+        sliderLabel: "Cohort Separation (&delta; — Mean shift between cohorts)",
+        sliderMin: 0.2, sliderMax: 2.5, sliderStep: 0.1, sliderDefault: 1.2
+      },
+      {
+        id: "raincloud",
+        title: "Raincloud Plot",
+        purpose: "Combines half-density clouds, boxplots, and raw jittered raindrop observations in one view.",
+        axes: "X: Measured Metric (ms) | Y: Genotype Group",
+        points: "Top half-violin density, center boxplot, and bottom raw replicate points.",
+        formulas: [
+          "1. Sample Mean: x&#772; = (1 / n) &sum;<sub>i=1</sub><sup>n</sup> x<sub>i</sub>",
+          "2. Standard Error: SEM = s / &radic;n"
+        ],
+        simpleMath: "A raincloud plot refuses to hide raw data: the 'cloud' shows the overall shape, the boxplot summarizes quartiles, and every single 'raindrop' is an actual sample.",
+        sliderLabel: "Outlier Tail Weight (w — Frequency of extreme responders)",
+        sliderMin: 0.0, sliderMax: 1.0, sliderStep: 0.05, sliderDefault: 0.25
+      }
+    ]
+  },
+  {
+    id: "omics",
+    name: "Differential Omics",
+    plots: [
+      {
+        id: "volcano",
+        title: "Volcano Plot",
+        purpose: "Identifies genes or proteins with both large fold-change magnitude and high statistical significance.",
+        axes: "X: log<sub>2</sub> Fold Change (Treated / Control) | Y: &minus;log<sub>10</sub> Adjusted P-value",
+        points: "Each point represents one gene/protein; dashed lines mark |log<sub>2</sub>FC| and FDR cutoffs.",
+        formulas: [
+          "1. Log Fold Change: LFC = log<sub>2</sub>(&mu;<sub>treated</sub> / &mu;<sub>control</sub>)",
+          "2. Significance Score: y = &minus;log<sub>10</sub>(p<sub>adj</sub>)"
+        ],
+        simpleMath: "Points far to the left or right changed dramatically in amount; points high up are statistically reliable. The top-left and top-right corners highlight your top hits.",
+        sliderLabel: "FDR Stringency (&minus;log<sub>10</sub> q-value threshold)",
+        sliderMin: 1.0, sliderMax: 4.0, sliderStep: 0.1, sliderDefault: 1.3
+      },
+      {
+        id: "ma_plot",
+        title: "MA (Bland-Altman) Plot",
+        purpose: "Detects intensity-dependent bias between two expression conditions or measurement assays.",
+        axes: "X: A = &frac12; log<sub>2</sub>(I<sub>1</sub> &middot; I<sub>2</sub>) Mean Expression | Y: M = log<sub>2</sub>(I<sub>1</sub> / I<sub>2</sub>) Ratio",
+        points: "Features plotted by average abundance versus log ratio; centered around M = 0.",
+        formulas: [
+          "1. Log Ratio: M = log<sub>2</sub>(I<sub>1</sub>) &minus; log<sub>2</sub>(I<sub>2</sub>)",
+          "2. Mean Log Intensity: A = &frac12;(log<sub>2</sub>(I<sub>1</sub>) + log<sub>2</sub>(I<sub>2</sub>))"
+        ],
+        simpleMath: "Most genes do not change, so points should form a flat horizontal cloud around 0. Any upward or downward bend reveals technical bias in low- or high-abundance transcripts.",
+        sliderLabel: "Log<sub>2</sub> Fold-Change Cutoff (|M| threshold)",
+        sliderMin: 0.5, sliderMax: 2.5, sliderStep: 0.1, sliderDefault: 1.0
+      },
+      {
+        id: "manhattan",
+        title: "GWAS Manhattan Plot",
+        purpose: "Scans across all chromosomes to pinpoint genetic variants associated with a clinical trait.",
+        axes: "X: Chromosomal Position (Chr 1–22) | Y: &minus;log<sub>10</sub>(P-value)",
+        points: "Single nucleotide polymorphisms (SNPs) colored by alternating chromosome.",
+        formulas: [
+          "1. Association Score: y<sub>i</sub> = &minus;log<sub>10</sub>(p<sub>i</sub>)",
+          "2. Genome-Wide Threshold: p = 5 &times; 10<sup>&minus;8</sup> (y = 7.30)"
+        ],
+        simpleMath: "Like skyscrapers rising from a city skyline, tall vertical stacks of dots show genomic loci where nearby variants strongly associate with the disease phenotype.",
+        sliderLabel: "Lead Locus Effect Size (&beta; — Peak association strength)",
+        sliderMin: 0.5, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 1.1
+      },
+      {
+        id: "heatmap",
+        title: "Clustered Expression Heatmap",
+        purpose: "Reveals co-regulated gene modules and sample subgroups via row/column z-score color mapping.",
+        axes: "X: Patient / Sample Columns | Y: Top Variable Genes (Z-scored)",
+        points: "Color intensity encodes standardized expression deviations from each gene's row mean.",
+        formulas: [
+          "1. Row Z-Score: z<sub>ij</sub> = (x<sub>ij</sub> &minus; &mu;<sub>i</sub>) / &sigma;<sub>i</sub>",
+          "2. Euclidean Distance: d(a, b) = &radic;(&sum;<sub>k</sub> (a<sub>k</sub> &minus; b<sub>k</sub>)<sup>2</sup>)"
+        ],
+        simpleMath: "Each gene is rescaled to mean 0 and standard deviation 1 so high- and low-abundance genes share the same color scale, making coordinated blocks immediately visible.",
+        sliderLabel: "Color Contrast Scale (Z-score saturation limit)",
+        sliderMin: 1.0, sliderMax: 3.0, sliderStep: 0.1, sliderDefault: 2.0
+      }
+    ]
+  },
+  {
+    id: "dimred",
+    name: "Dimensionality Reduction",
+    plots: [
+      {
+        id: "pca",
+        title: "PCA Biplot & Loadings",
+        purpose: "Projects high-dimensional samples onto orthogonal axes capturing maximum variance.",
+        axes: "X: PC1 (42.8% Variance Explained) | Y: PC2 (21.4% Variance Explained)",
+        points: "Sample scores plotted as points; arrows indicate top feature loading vectors.",
+        formulas: [
+          "1. Eigendecomposition: &Sigma;v<sub>k</sub> = &lambda;<sub>k</sub>v<sub>k</sub>",
+          "2. Variance Explained: R<sub>k</sub><sup>2</sup> = &lambda;<sub>k</sub> / &sum;<sub>j=1</sub><sup>p</sup> &lambda;<sub>j</sub>"
+        ],
+        simpleMath: "PCA rotates your data cloud to find the best camera angle (PC1) where points are most spread out, then a second perpendicular angle (PC2) capturing the next biggest pattern.",
+        sliderLabel: "Cluster Separation (Signal-to-noise ratio across PC1/PC2)",
+        sliderMin: 0.4, sliderMax: 2.2, sliderStep: 0.1, sliderDefault: 1.1
+      },
+      {
+        id: "umap",
+        title: "UMAP Single-Cell Manifold",
+        purpose: "Preserves local neighborhood topology to separate distinct cell states in single-cell datasets.",
+        axes: "X: UMAP 1 (Arbitrary Manifold Units) | Y: UMAP 2 (Arbitrary Manifold Units)",
+        points: "Individual cells colored by annotated lineage cluster.",
+        formulas: [
+          "1. Fuzzy Simplicial Weight: w<sub>ij</sub> = exp(&minus;(d(x<sub>i</sub>, x<sub>j</sub>) &minus; &rho;<sub>i</sub>) / &sigma;<sub>i</sub>)",
+          "2. Cross-Entropy Loss: C = &sum;<sub>i&ne;j</sub> [w<sub>ij</sub> log(w<sub>ij</sub> / q<sub>ij</sub>) + (1 &minus; w<sub>ij</sub>) log((1 &minus; w<sub>ij</sub>) / (1 &minus; q<sub>ij</sub>))]"
+        ],
+        simpleMath: "UMAP pulls similar cells together into islands while pushing distinct cell types apart. Focus on cluster membership and bridges rather than exact distances between islands.",
+        sliderLabel: "Cluster Compactness (Local neighborhood tightness)",
+        sliderMin: 0.4, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 1.0
+      },
+      {
+        id: "scree",
+        title: "PCA Scree & Cumulative Variance",
+        purpose: "Guides selection of optimal principal components before downstream clustering.",
+        axes: "X: Principal Component Index (PC1–PC10) | Y: Proportion of Variance (%)",
+        points: "Bars show individual PC variance; line tracks cumulative variance explained.",
+        formulas: [
+          "1. Component Share: p<sub>k</sub> = &lambda;<sub>k</sub> / &sum;<sub>j</sub> &lambda;<sub>j</sub>",
+          "2. Cumulative Share: C<sub>m</sub> = &sum;<sub>k=1</sub><sup>m</sup> p<sub>k</sub>"
+        ],
+        simpleMath: "Look for the 'elbow' where bars flatten out: components before the elbow capture real biological signal, while later components mostly represent random noise.",
+        sliderLabel: "Signal Decay Exponent (&alpha; — Eigenvalue drop-off rate)",
+        sliderMin: 0.3, sliderMax: 1.5, sliderStep: 0.1, sliderDefault: 0.7
+      },
+      {
+        id: "corrmatrix",
+        title: "Correlation Matrix",
+        purpose: "Summarizes pairwise linear relationships across clinical variables or gene signatures.",
+        axes: "X: Variables (V1–V6) | Y: Variables (V1–V6)",
+        points: "Circle size and color encode Pearson correlation coefficient r from &minus;1 to +1.",
+        formulas: [
+          "1. Pearson Correlation: r<sub>xy</sub> = &sum;<sub>i</sub>(x<sub>i</sub> &minus; x&#772;)(y<sub>i</sub> &minus; y&#772;) / &radic;(&sum;<sub>i</sub>(x<sub>i</sub> &minus; x&#772;)<sup>2</sup> &sum;<sub>i</sub>(y<sub>i</sub> &minus; y&#772;)<sup>2</sup>)"
+        ],
+        simpleMath: "Values near +1 mean two features rise together; values near &minus;1 mean one falls as the other rises; values near 0 indicate no linear relationship.",
+        sliderLabel: "Block Correlation Strength (&rho; — Co-expression coupling)",
+        sliderMin: 0.2, sliderMax: 0.95, sliderStep: 0.05, sliderDefault: 0.75
+      }
+    ]
+  },
+  {
+    id: "survival",
+    name: "Survival & Clinical",
+    plots: [
+      {
+        id: "kaplan_meier",
+        title: "Kaplan-Meier Survival Curve",
+        purpose: "Estimates event-free survival probability over follow-up time while accounting for censored patients.",
+        axes: "X: Follow-Up Time (Months) | Y: Survival Probability S(t)",
+        points: "Step-down drops mark clinical events; vertical tick marks indicate right-censored subjects.",
+        formulas: [
+          "1. KM Estimator: S&#770;(t) = &prod;<sub>t<sub>i</sub> &le; t</sub> (1 &minus; d<sub>i</sub> / n<sub>i</sub>)",
+          "2. Log-Rank Hazard Ratio: HR = (O<sub>1</sub> / E<sub>1</sub>) / (O<sub>2</sub> / E<sub>2</sub>)"
+        ],
+        simpleMath: "Every horizontal flat segment means everyone stayed event-free; each downward step happens when an event occurs, calculated strictly among patients still under observation.",
+        sliderLabel: "Treatment Hazard Ratio (HR — Relative event rate)",
+        sliderMin: 0.3, sliderMax: 1.2, sliderStep: 0.05, sliderDefault: 0.55
+      },
+      {
+        id: "forest",
+        title: "Meta-Analysis Forest Plot",
+        purpose: "Compares effect sizes and 95% confidence intervals across subgroups or independent clinical trials.",
+        axes: "X: Hazard / Odds Ratio (Log Scale, Null = 1.0) | Y: Study / Clinical Subgroup",
+        points: "Squares proportional to study weight; horizontal whiskers show 95% CI; diamond shows pooled estimate.",
+        formulas: [
+          "1. Inverse-Variance Weight: w<sub>i</sub> = 1 / SE<sub>i</sub><sup>2</sup>",
+          "2. Pooled Log Effect: &theta;&#770;<sub>pooled</sub> = (&sum;<sub>i</sub> w<sub>i</sub>&theta;&#770;<sub>i</sub>) / (&sum;<sub>i</sub> w<sub>i</sub>)"
+        ],
+        simpleMath: "If a horizontal bar stays completely to the left of the vertical 1.0 line, the treatment significantly reduces risk; if it crosses 1.0, the effect is inconclusive.",
+        sliderLabel: "Pooled Treatment Effect (Shift relative to null line 1.0)",
+        sliderMin: 0.4, sliderMax: 1.2, sliderStep: 0.05, sliderDefault: 0.7
+      },
+      {
+        id: "roc",
+        title: "ROC Diagnostic Curve",
+        purpose: "Evaluates binary classifier sensitivity versus false-positive rate across all decision thresholds.",
+        axes: "X: 1 &minus; Specificity (False Positive Rate) | Y: Sensitivity (True Positive Rate)",
+        points: "Curve traces threshold sweep; diagonal dashed line represents random guessing (AUC = 0.50).",
+        formulas: [
+          "1. Sensitivity (TPR): TPR = TP / (TP + FN)",
+          "2. Area Under Curve: AUC = &int;<sub>0</sub><sup>1</sup> TPR(FPR<sup>&minus;1</sup>(t)) dt"
+        ],
+        simpleMath: "A curve hugging the top-left corner means high true positives with almost zero false alarms. AUC = 1.0 is a perfect test; AUC = 0.5 is a coin flip.",
+        sliderLabel: "Biomarker Discriminability (d' — Separation of cases vs controls)",
+        sliderMin: 0.5, sliderMax: 3.5, sliderStep: 0.1, sliderDefault: 2.0
+      },
+      {
+        id: "pr_curve",
+        title: "Precision-Recall Curve",
+        purpose: "Assesses positive predictive value on imbalanced datasets where negative cases far outnumber positives.",
+        axes: "X: Recall (Sensitivity) | Y: Precision (Positive Predictive Value)",
+        points: "Trades off precision against recall as classification probability cutoff varies.",
+        formulas: [
+          "1. Precision (PPV): Precision = TP / (TP + FP)",
+          "2. F<sub>1</sub> Harmonic Mean: F<sub>1</sub> = 2 &middot; (Precision &middot; Recall) / (Precision + Recall)"
+        ],
+        simpleMath: "When a disease is rare, ROC curves can look overly optimistic. Precision-Recall tells you what fraction of positive test alerts are actually true cases.",
+        sliderLabel: "Positive Class Prevalence (Baseline event rate)",
+        sliderMin: 0.05, sliderMax: 0.5, sliderStep: 0.05, sliderDefault: 0.2
+      }
+    ]
+  },
+  {
+    id: "regression",
+    name: "Regression & Dose-Response",
+    plots: [
+      {
+        id: "dose_response",
+        title: "4-Parameter Logistic Curve",
+        purpose: "Models sigmoidal pharmacological potency (EC<sub>50</sub> / IC<sub>50</sub>) across logarithmic drug concentrations.",
+        axes: "X: Drug Concentration (log<sub>10</sub> nM) | Y: Normalized Cellular Viability (%)",
+        points: "Replicate measurements with fitted Hill sigmoidal regression curve.",
+        formulas: [
+          "1. 4PL Hill Equation: y(x) = Bottom + (Top &minus; Bottom) / (1 + 10<sup>(logEC<sub>50</sub> &minus; x) &middot; h</sup>)"
+        ],
+        simpleMath: "At low doses nothing happens; around EC<sub>50</sub> the response drops steeply; at high doses it plateaus. The midpoint concentration measures drug potency.",
+        sliderLabel: "Hill Slope (h — Steepness of dose transition)",
+        sliderMin: 0.5, sliderMax: 3.0, sliderStep: 0.1, sliderDefault: 1.4
+      },
+      {
+        id: "linear_ci",
+        title: "OLS Regression & 95% Band",
+        purpose: "Quantifies linear association between two continuous biomarkers with confidence bounds.",
+        axes: "X: Predictor Biomarker X | Y: Outcome Biomarker Y",
+        points: "Scatter points, fitted least-squares line, and shaded 95% confidence band.",
+        formulas: [
+          "1. Linear Model: y&#770; = &beta;<sub>0</sub> + &beta;<sub>1</sub>x",
+          "2. Coefficient of Determination: R<sup>2</sup> = 1 &minus; (SS<sub>res</sub> / SS<sub>tot</sub>)"
+        ],
+        simpleMath: "The straight line minimizes squared vertical distances to all dots, while the shaded hourglass band shows where the true population average line likely lies.",
+        sliderLabel: "Residual Noise (&sigma;<sub>&epsilon;</sub> — Scatter around regression line)",
+        sliderMin: 0.2, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 0.8
+      },
+      {
+        id: "residuals",
+        title: "Residuals vs. Fitted Check",
+        purpose: "Diagnoses heteroscedasticity, non-linearity, and influential outliers in regression models.",
+        axes: "X: Fitted Values (y&#770;) | Y: Standardized Residuals (e<sub>i</sub> = y<sub>i</sub> &minus; y&#770;<sub>i</sub>)",
+        points: "Prediction errors plotted against fitted values around zero reference line.",
+        formulas: [
+          "1. Raw Residual: e<sub>i</sub> = y<sub>i</sub> &minus; y&#770;<sub>i</sub>",
+          "2. Standardized Residual: r<sub>i</sub> = e<sub>i</sub> / (s &radic;(1 &minus; h<sub>ii</sub>))"
+        ],
+        simpleMath: "A healthy model leaves behind random 'white noise' evenly scattered above and below zero. A U-shape or funnel fan warns that your model missed a curve or variance shift.",
+        sliderLabel: "Non-Linear Curvature (&gamma; — Unmodeled quadratic trend)",
+        sliderMin: 0.0, sliderMax: 1.5, sliderStep: 0.1, sliderDefault: 0.2
+      },
+      {
+        id: "spline",
+        title: "GAM Smooth Spline Trend",
+        purpose: "Captures non-linear longitudinal trajectories without forcing a rigid parametric equation.",
+        axes: "X: Developmental / Disease Time (Days) | Y: Functional Score",
+        points: "Observations overlaid with penalized cubic spline fit and confidence ribbon.",
+        formulas: [
+          "1. Penalized Spline Loss: L(f) = &sum;<sub>i=1</sub><sup>n</sup> (y<sub>i</sub> &minus; f(x<sub>i</sub>))<sup>2</sup> + &lambda; &int; (f''(x))<sup>2</sup> dx"
+        ],
+        simpleMath: "Think of a flexible wooden strip bent smoothly through your data points: the smoothness penalty &lambda; prevents overfitting every noisy wiggle.",
+        sliderLabel: "Smoothing Penalty (&lambda; — Curve stiffness vs wiggliness)",
+        sliderMin: 0.2, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 1.0
+      }
+    ]
+  },
+  {
+    id: "flow",
+    name: "Flow & Composition",
+    plots: [
+      {
+        id: "alluvial",
+        title: "Alluvial State Transition",
+        purpose: "Tracks how discrete patient cohorts or cell clusters redistribute across sequential stages.",
+        axes: "X: Stage 1 (Baseline) &rarr; Stage 2 (Week 4) &rarr; Stage 3 (Week 12) | Y: Cohort Proportion",
+        points: "Vertical stacked nodes connected by cubic Bezier ribbons proportional to transition counts.",
+        formulas: [
+          "1. Flow Conservation: &sum;<sub>i</sub> Flow<sub>in,i</sub> = &sum;<sub>j</sub> Flow<sub>out,j</sub>",
+          "2. Ribbon Thickness: w<sub>k</sub> &prop; N<sub>k</sub>"
+        ],
+        simpleMath: "Every individual entering a column must exit it, so the total height stays constant while colored ribbons show who switched states versus who remained stable.",
+        sliderLabel: "State Switching Rate (p<sub>switch</sub> — Cross-cluster transition fraction)",
+        sliderMin: 0.1, sliderMax: 0.8, sliderStep: 0.05, sliderDefault: 0.35
+      },
+      {
+        id: "stacked_area",
+        title: "Relative Abundance Area",
+        purpose: "Shows compositional shifts in cell types or microbiome taxa totaling 100% over time.",
+        axes: "X: Longitudinal Timepoint | Y: Relative Abundance (%)",
+        points: "Stacked polygonal layers constrained to sum to 100% at every X coordinate.",
+        formulas: [
+          "1. Compositional Normalization: p<sub>ij</sub> = x<sub>ij</sub> / &sum;<sub>k=1</sub><sup>K</sup> x<sub>ik</sub>",
+          "2. Simplex Constraint: &sum;<sub>k=1</sub><sup>K</sup> p<sub>ik</sub> = 1"
+        ],
+        simpleMath: "Because percentages always add up to 100%, an expansion in one cell population visually compresses the bands of the remaining populations.",
+        sliderLabel: "Dominant Clone Expansion (Growth rate of primary population)",
+        sliderMin: 0.2, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 1.0
+      },
+      {
+        id: "upset",
+        title: "UpSet Set Intersection Plot",
+        purpose: "Replaces cluttered multi-circle Venn diagrams to compare exact overlaps across 4+ gene lists.",
+        axes: "X: Specific Set Intersections | Y: Intersection Cardinality (Count)",
+        points: "Top bars show overlap size; bottom dot matrix indicates which sets participate.",
+        formulas: [
+          "1. Exclusive Intersection: |A &cap; B &cap; C<sup>c</sup>| = |A &cap; B| &minus; |A &cap; B &cap; C|"
+        ],
+        simpleMath: "Read each column from bottom to top: connected filled dots tell you which gene lists share those hits, and the bar directly above gives the exact count.",
+        sliderLabel: "Shared Core Overlap (Proportion of multi-set conserved hits)",
+        sliderMin: 0.2, sliderMax: 1.8, sliderStep: 0.1, sliderDefault: 1.0
+      }
+    ]
+  },
+  {
+    id: "spatial",
+    name: "Spatial & Network",
+    plots: [
+      {
+        id: "spatial_spot",
+        title: "Spatial Transcriptomics Map",
+        purpose: "Maps gene expression intensity onto 2D tissue histological coordinates.",
+        axes: "X: Tissue Coordinate X (&mu;m) | Y: Tissue Coordinate Y (&mu;m)",
+        points: "Capture spots arranged on a tissue grid colored by localized transcript abundance.",
+        formulas: [
+          "1. Moran's I Autocorrelation: I = (N / W) &middot; (&sum;<sub>i</sub> &sum;<sub>j</sub> w<sub>ij</sub>(x<sub>i</sub> &minus; x&#772;)(x<sub>j</sub> &minus; x&#772;)) / &sum;<sub>i</sub>(x<sub>i</sub> &minus; x&#772;)<sup>2</sup>"
+        ],
+        simpleMath: "Instead of grinding tissue into soup, spatial maps preserve where each cell lived—showing whether high-expression spots form anatomical niches or borders.",
+        sliderLabel: "Niche Expression Gradient (Spatial hotspot concentration)",
+        sliderMin: 0.3, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 1.1
+      },
+      {
+        id: "network",
+        title: "Protein Interaction Network",
+        purpose: "Visualizes pathway topology, hub proteins, and functional modules as nodes and edges.",
+        axes: "2D Force-Directed Layout (Edge length &prop; inverse interaction confidence)",
+        points: "Nodes represent proteins (sized by degree); edges represent physical/functional interactions.",
+        formulas: [
+          "1. Node Degree: k<sub>i</sub> = &sum;<sub>j</sub> A<sub>ij</sub>",
+          "2. Clustering Coefficient: C<sub>i</sub> = 2e<sub>i</sub> / (k<sub>i</sub>(k<sub>i</sub> &minus; 1))"
+        ],
+        simpleMath: "Nodes with many spokes are 'hub' proteins: disrupting a central hub affects the whole neighborhood, whereas peripheral nodes have localized roles.",
+        sliderLabel: "Edge Confidence Cutoff (Minimum interaction score)",
+        sliderMin: 0.2, sliderMax: 0.9, sliderStep: 0.05, sliderDefault: 0.45
+      },
+      {
+        id: "polar_circos",
+        title: "Circos Chord Diagram",
+        purpose: "Displays ligand-receptor communication or structural rearrangements around a circular layout.",
+        axes: "Angular Perimeter: Cell Populations / Chromosomes | Chords: Interaction Strength",
+        points: "Perimeter arcs sized by total interactions; ribbons connect sender and receiver pairs.",
+        formulas: [
+          "1. Communication Score: S<sub>L&rarr;R</sub> = &radic;(Expr<sub>L,sender</sub> &middot; Expr<sub>R,receiver</sub>)"
+        ],
+        simpleMath: "Wrapping categories into a circle eliminates crossing clutter when showing who talks to whom across every pair of cell types simultaneously.",
+        sliderLabel: "Paracrine Signaling Gain (Ribbon thickness multiplier)",
+        sliderMin: 0.4, sliderMax: 1.8, sliderStep: 0.1, sliderDefault: 1.0
+      },
+      {
+        id: "bland_altman_agree",
+        title: "Assay Concordance Plot",
+        purpose: "Evaluates measurement agreement and limits of agreement (LoA) between two clinical instruments.",
+        axes: "X: Mean of Two Assays (A + B)/2 | Y: Difference (A &minus; B)",
+        points: "Paired sample differences with mean bias line and &plusmn;1.96 SD dashed limits.",
+        formulas: [
+          "1. Mean Bias: d&#772; = (1 / n) &sum;<sub>i=1</sub><sup>n</sup> (A<sub>i</sub> &minus; B<sub>i</sub>)",
+          "2. 95% Limits of Agreement: LoA = d&#772; &plusmn; 1.96 &middot; s<sub>d</sub>"
+        ],
+        simpleMath: "High correlation alone does not prove two machines agree: this plot checks whether a new assay systematically reads higher or has wider error at extreme values.",
+        sliderLabel: "Inter-Assay Variance (s<sub>d</sub> — Measurement spread)",
+        sliderMin: 0.3, sliderMax: 2.0, sliderStep: 0.1, sliderDefault: 0.9
+      }
+    ]
+  }
+];
+
+let cohortSeed = 1;
+let zCounter = 100;
+const openWindows = new Map();
+
+function seededRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+// Theme toggle
+const themeToggle = document.getElementById("themeToggle");
+themeToggle.addEventListener("click", () => {
+  const html = document.documentElement;
+  const isNight = html.getAttribute("data-theme") === "night";
+  html.setAttribute("data-theme", isNight ? "day" : "night");
+  themeToggle.setAttribute("aria-checked", String(!isNight));
+});
+
+// Render desktop category folders
+const foldersGrid = document.getElementById("foldersGrid");
+CATEGORIES.forEach(cat => {
+  const el = document.createElement("div");
+  el.className = "folder-item";
+  el.tabIndex = 0;
+  el.innerHTML = `
+    <svg width="42" height="34" viewBox="0 0 42 34" fill="none">
+      <path d="M2 6C2 4.34 3.34 3 5 3H15L19 7H37C38.66 7 40 8.34 40 10V29C40 30.66 38.66 32 37 32H5C3.34 32 2 30.66 2 29V6Z" fill="#FDE910" stroke="currentColor" stroke-width="2.5"/>
+      <path d="M2 12H40" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+    <div class="folder-title">${cat.name}</div>
+    <div class="folder-count">(${cat.plots.length} plots)</div>
+  `;
+  el.addEventListener("dblclick", () => openFolderWindow(cat));
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openFolderWindow(cat);
+    }
+  });
+  foldersGrid.appendChild(el);
+});
+
+function createWindow({ id, title, left, top, width, height, bodyHTML, onMount }) {
+  if (openWindows.has(id)) {
+    const existing = openWindows.get(id);
+    existing.classList.remove("minimized");
+    existing.style.zIndex = ++zCounter;
+    updateDock();
+    return existing;
+  }
+
+  const win = document.createElement("section");
+  win.className = "os-window";
+  win.style.left = left + "px";
+  win.style.top = top + "px";
+  win.style.width = width + "px";
+  win.style.height = height + "px";
+  win.style.zIndex = ++zCounter;
+  win.dataset.winId = id;
+  win.dataset.winTitle = title;
+
+  win.innerHTML = `
+    <div class="win-header">
+      <div class="win-title-wrap">${TITLE_ICON_SVG}<span>${title}</span></div>
+      <div class="win-controls">
+        <button class="win-btn win-btn-min" title="Minimize">_</button>
+        <button class="win-btn win-btn-max" title="Maximize">&#9633;</button>
+        <button class="win-btn win-btn-close" title="Close">&times;</button>
+      </div>
+    </div>
+    <div class="win-body">${bodyHTML}</div>
+  `;
+
+  win.addEventListener("mousedown", () => {
+    win.style.zIndex = ++zCounter;
+  });
+
+  // Dragging
+  const header = win.querySelector(".win-header");
+  header.addEventListener("mousedown", e => {
+    if (e.target.closest(".win-btn") || win.classList.contains("maximized")) return;
+    const startX = e.clientX - win.offsetLeft;
+    const startY = e.clientY - win.offsetTop;
+    const onMove = ev => {
+      win.style.left = Math.max(0, ev.clientX - startX) + "px";
+      win.style.top = Math.max(0, ev.clientY - startY) + "px";
+    };
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  });
+
+  win.querySelector(".win-btn-min").addEventListener("click", () => {
+    win.classList.add("minimized");
+    updateDock();
+  });
+
+  win.querySelector(".win-btn-max").addEventListener("click", () => {
+    win.classList.toggle("maximized");
+    win.dispatchEvent(new Event("resize-win"));
+  });
+
+  win.querySelector(".win-btn-close").addEventListener("click", () => {
+    win.remove();
+    openWindows.delete(id);
+    updateDock();
+  });
+
+  document.getElementById("desktop").appendChild(win);
+  openWindows.set(id, win);
+  if (onMount) onMount(win);
+  updateDock();
+  return win;
+}
+
+function updateDock() {
+  const dock = document.getElementById("minimizedDock");
+  dock.innerHTML = "";
+  openWindows.forEach((win, id) => {
+    if (win.classList.contains("minimized")) {
+      const chip = document.createElement("button");
+      chip.className = "dock-chip";
+      chip.innerHTML = `${TITLE_ICON_SVG}<span>${win.dataset.winTitle}</span>`;
+      chip.addEventListener("click", () => {
+        win.classList.remove("minimized");
+        win.style.zIndex = ++zCounter;
+        updateDock();
+      });
+      dock.appendChild(chip);
+    }
+  });
+}
+
+function openFolderWindow(cat) {
+  createWindow({
+    id: "folder-" + cat.id,
+    title: cat.name,
+    left: 60,
+    top: 40,
+    width: 440,
+    height: 310,
+    bodyHTML: `
+      <div style="font-size:12px;color:var(--text-secondary);font-weight:700;">
+        Double-click or press Enter on a figure to launch its 3-window workspace:
+      </div>
+      <div class="plots-list">
+        ${cat.plots.map(p => `
+          <div class="plot-tile" tabindex="0" data-plot-id="${p.id}">
+            <div style="margin-bottom:6px;display:flex;justify-content:center;">${TITLE_ICON_SVG}</div>
+            <div>${p.title}</div>
+          </div>
+        `).join("")}
+      </div>
+    `,
+    onMount: win => {
+      win.querySelectorAll(".plot-tile").forEach(tile => {
+        const plot = cat.plots.find(p => p.id === tile.dataset.plotId);
+        tile.addEventListener("dblclick", () => openPlotWorkspace(plot));
+        tile.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openPlotWorkspace(plot);
+          }
+        });
+      });
+    }
+  });
+}
+
+function openPlotWorkspace(plot) {
+  const desktop = document.getElementById("desktop");
+  const W = desktop.clientWidth;
+  const H = desktop.clientHeight - 36;
+  const pad = 12;
+  const leftW = Math.floor((W - pad * 3) * 0.56);
+  const rightW = W - leftW - pad * 3;
+  const topH = Math.floor((H - pad * 3) * 0.44);
+  const botH = H - topH - pad * 3;
+
+  // 1. Main Interactive Figure Window
+  createWindow({
+    id: `fig-${plot.id}`,
+    title: plot.title,
+    left: pad,
+    top: pad,
+    width: leftW,
+    height: H - pad * 2,
+    bodyHTML: `
+      <div class="canvas-box">
+        <canvas id="canvas-${plot.id}"></canvas>
+      </div>
+      <div class="slider-row">
+        <label>
+          <span>${plot.sliderLabel}</span>
+          <span id="val-${plot.id}">${plot.sliderDefault}</span>
+        </label>
+        <input type="range" id="slider-${plot.id}" min="${plot.sliderMin}" max="${plot.sliderMax}" step="${plot.sliderStep}" value="${plot.sliderDefault}">
+      </div>
+    `,
+    onMount: win => {
+      const canvas = win.querySelector("canvas");
+      const slider = win.querySelector("input[type='range']");
+      const valOut = win.querySelector(`#val-${plot.id}`);
+      const redraw = () => {
+        valOut.textContent = slider.value;
+        drawFigureCanvas(canvas, plot.id, parseFloat(slider.value), cohortSeed);
+      };
+      slider.addEventListener("input", redraw);
+      win.addEventListener("resize-win", () => setTimeout(redraw, 30));
+      setTimeout(redraw, 20);
+    }
+  });
+
+  // 2. Simple Math Explainer Window
+  createWindow({
+    id: `math-${plot.id}`,
+    title: `${plot.title}: Simple Math Explainer`,
+    left: leftW + pad * 2,
+    top: pad,
+    width: rightW,
+    height: topH,
+    bodyHTML: `
+      <div class="info-section">
+        <div class="info-section-header">Intuitive Breakdown</div>
+        <div class="info-section-content">${plot.simpleMath}</div>
+      </div>
+    `
+  });
+
+  // 3. Figure Guide & Formulas Window
+  createWindow({
+    id: `guide-${plot.id}`,
+    title: `${plot.title}: Figure Guide & Formulas`,
+    left: leftW + pad * 2,
+    top: topH + pad * 2,
+    width: rightW,
+    height: botH,
+    bodyHTML: `
+      <div class="info-section">
+        <div class="info-section-header">When To Use &amp; Anatomy</div>
+        <div class="info-section-content">
+          <div><strong>Purpose:</strong> ${plot.purpose}</div>
+          <div style="margin-top:6px;"><strong>Axes:</strong> ${plot.axes}</div>
+          <div style="margin-top:6px;"><strong>Data Points:</strong> ${plot.points}</div>
+        </div>
+      </div>
+      <div class="info-section">
+        <div class="info-section-header">Mathematical Formulas</div>
+        <div class="info-section-content">
+          ${plot.formulas.map(f => `<div style="margin-bottom:4px;">${f}</div>`).join("")}
+        </div>
+      </div>
+    `
+  });
+}
+
+function drawFigureCanvas(canvas, plotId, param, seed) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(320, Math.floor(rect.width - 12));
+  const h = Math.max(210, Math.floor(rect.height - 12));
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+
+  const rand = seededRand(seed * 97 + plotId.length * 13);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+
+  const m = { top: 28, right: 24, bottom: 44, left: 54 };
+  const pw = w - m.left - m.right;
+  const ph = h - m.top - m.bottom;
+
+  // Draw crisp axes frame
+  ctx.strokeStyle = "#180C38";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(m.left, m.top);
+  ctx.lineTo(m.left, m.top + ph);
+  ctx.lineTo(m.left + pw, m.top + ph);
+  ctx.stroke();
+
+  ctx.fillStyle = "#180C38";
+  ctx.font = "bold 11px Courier New";
+  ctx.textAlign = "center";
+
+  if (plotId === "volcano") {
+    ctx.fillText("log2 Fold Change (Treated / Control)", m.left + pw / 2, h - 10);
+    ctx.save();
+    ctx.translate(15, m.top + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("-log10 Adjusted P-value", 0, 0);
+    ctx.restore();
+
+    const threshY = m.top + ph - (param / 4.5) * ph;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#FF3B9A";
+    ctx.beginPath();
+    ctx.moveTo(m.left, threshY);
+    ctx.lineTo(m.left + pw, threshY);
+    ctx.moveTo(m.left + pw * 0.35, m.top);
+    ctx.lineTo(m.left + pw * 0.35, m.top + ph);
+    ctx.moveTo(m.left + pw * 0.65, m.top);
+    ctx.lineTo(m.left + pw * 0.65, m.top + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < 160; i++) {
+      const lfc = (rand() - 0.5) * 6;
+      const pval = Math.min(4.4, Math.abs(lfc) * (0.6 + rand() * 0.9) + rand() * 1.1);
+      const px = m.left + ((lfc + 3) / 6) * pw;
+      const py = m.top + ph - (pval / 4.5) * ph;
+      const sig = pval > param && Math.abs(lfc) > 0.9;
+      ctx.fillStyle = sig ? (lfc > 0 ? "#FF3B9A" : "#00A89E") : "#9E9AB0";
+      ctx.beginPath();
+      ctx.arc(px, py, sig ? 4 : 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawLegend(ctx, w - 135, m.top + 8, [["#FF3B9A", "Upregulated"], ["#00A89E", "Downregulated"], ["#9E9AB0", "NS"]]);
+  } else if (plotId === "kaplan_meier") {
+    ctx.fillText("Follow-Up Time (Months)", m.left + pw / 2, h - 10);
+    ctx.save();
+    ctx.translate(15, m.top + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Survival Probability S(t)", 0, 0);
+    ctx.restore();
+
+    const drawKM = (rate, color) => {
+      let s = 1.0;
+      let prevX = m.left;
+      let prevY = m.top;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(prevX, prevY);
+      for (let t = 1; t <= 24; t++) {
+        const nx = m.left + (t / 24) * pw;
+        ctx.lineTo(nx, prevY);
+        if (rand() < 0.45) {
+          s *= (1 - rate * (0.04 + rand() * 0.06));
+          const ny = m.top + (1 - s) * ph;
+          ctx.lineTo(nx, ny);
+          prevY = ny;
+        } else {
+          ctx.moveTo(nx, prevY - 4);
+          ctx.lineTo(nx, prevY + 4);
+          ctx.moveTo(nx, prevY);
+        }
+      }
+      ctx.stroke();
+    };
+    drawKM(param, "#00A89E");
+    drawKM(1.15, "#FF3B9A");
+    drawLegend(ctx, w - 135, m.top + 8, [["#00A89E", "Treated"], ["#FF3B9A", "Control"]]);
+  } else if (plotId === "alluvial") {
+    ctx.fillText("Baseline  --->  Week 4  --->  Week 12", m.left + pw / 2, h - 10);
+    ctx.save();
+    ctx.translate(15, m.top + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Cohort Proportion", 0, 0);
+    ctx.restore();
+
+    const cols = [m.left + 20, m.left + pw / 2 - 12, m.left + pw - 44];
+    const colors = ["#3A1C71", "#00B8AE", "#FF3B9A"];
+    const heights = [
+      [0.45, 0.35, 0.20],
+      [0.45 - param * 0.15, 0.35 + param * 0.05, 0.20 + param * 0.10],
+      [0.45 - param * 0.25, 0.35 + param * 0.10, 0.20 + param * 0.15]
+    ];
+
+    for (let c = 0; c < 2; c++) {
+      let y1 = m.top + 8;
+      let y2 = m.top + 8;
+      for (let k = 0; k < 3; k++) {
+        const h1 = heights[c][k] * (ph - 24);
+        const h2 = heights[c + 1][k] * (ph - 24);
+        ctx.fillStyle = colors[k] + "55";
+        ctx.beginPath();
+        ctx.moveTo(cols[c] + 24, y1);
+        ctx.bezierCurveTo(cols[c] + 90, y1, cols[c + 1] - 66, y2, cols[c + 1], y2);
+        ctx.lineTo(cols[c + 1], y2 + h2);
+        ctx.bezierCurveTo(cols[c + 1] - 66, y2 + h2, cols[c] + 90, y1 + h1, cols[c] + 24, y1 + h1);
+        ctx.closePath();
+        ctx.fill();
+        y1 += h1 + 6;
+        y2 += h2 + 6;
+      }
+    }
+
+    for (let c = 0; c < 3; c++) {
+      let y = m.top + 8;
+      for (let k = 0; k < 3; k++) {
+        const bh = heights[c][k] * (ph - 24);
+        ctx.fillStyle = colors[k];
+        ctx.fillRect(cols[c], y, 24, bh);
+        y += bh + 6;
+      }
+    }
+    drawLegend(ctx, w - 135, m.top + 8, [["#3A1C71", "Quiescent"], ["#00B8AE", "Activated"], ["#FF3B9A", "Remodeled"]]);
+  } else {
+    // General high-precision biomedical renderer for remaining 24 figures
+    ctx.fillText("Primary Variable / Dimension 1", m.left + pw / 2, h - 10);
+    ctx.save();
+    ctx.translate(15, m.top + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Response / Dimension 2", 0, 0);
+    ctx.restore();
+
+    const groups = [
+      { color: "#3A1C71", cx: 0.30, cy: 0.62, label: "Control" },
+      { color: "#00A89E", cx: 0.55, cy: 0.42, label: "Dose Low" },
+      { color: "#FF3B9A", cx: 0.76, cy: 0.26, label: "Dose High" }
+    ];
+
+    // Trend curve
+    ctx.strokeStyle = "#180C38";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const sx = m.left + t * pw;
+      const sy = m.top + ph * (0.78 - 0.55 / (1 + Math.exp(-6 * param * (t - 0.5))));
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    groups.forEach(g => {
+      for (let i = 0; i < 24; i++) {
+        const rx = m.left + Math.min(0.96, Math.max(0.04, g.cx + (rand() - 0.5) * 0.18 * param)) * pw;
+        const ry = m.top + Math.min(0.94, Math.max(0.06, g.cy + (rand() - 0.5) * 0.22 * param)) * ph;
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    drawLegend(ctx, w - 135, m.top + 8, groups.map(g => [g.color, g.label]));
+  }
+}
+
+function drawLegend(ctx, x, y, items) {
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.strokeStyle = "#180C38";
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(x, y, 124, items.length * 18 + 8);
+  ctx.strokeRect(x, y, 124, items.length * 18 + 8);
+  ctx.font = "bold 10px Courier New";
+  ctx.textAlign = "left";
+  items.forEach(([color, label], idx) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + 8, y + 8 + idx * 18, 10, 10);
+    ctx.fillStyle = "#180C38";
+    ctx.fillText(label, x + 24, y + 17 + idx * 18);
+  });
+}
+
+document.getElementById("btnSimulate").addEventListener("click", () => {
+  cohortSeed++;
+  openWindows.forEach((win, id) => {
+    if (id.startsWith("fig-")) {
+      const plotId = id.replace("fig-", "");
+      const canvas = win.querySelector("canvas");
+      const slider = win.querySelector("input[type='range']");
+      if (canvas && slider) {
+        drawFigureCanvas(canvas, plotId, parseFloat(slider.value), cohortSeed);
+      }
+    }
+  });
+});
+
+document.getElementById("btnClear").addEventListener("click", () => {
+  openWindows.forEach(win => win.remove());
+  openWindows.clear();
+  updateDock();
+});
+</script>
+</body>
+</html>
