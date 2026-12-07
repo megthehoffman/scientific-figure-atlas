@@ -396,12 +396,40 @@
     background: var(--card-bg);
     border-left: 3.5px solid #6500EB;
     border-radius: 3px;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.55;
     color: var(--text-primary);
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
+  }
+
+  .formula-label {
+    margin-bottom: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .formula-equation {
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .formula-equation mjx-container[display="true"] {
+    margin: 0.2em 0 !important;
+    text-align: left !important;
+  }
+
+  .formula-note {
+    margin: 5px 0;
+    padding: 7px 10px;
+    border-left: 3.5px solid #6500EB;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  body.dark-mode .formula-note {
+    border-left-color: #00F5D4;
   }
 
   body.dark-mode .formula-block {
@@ -647,6 +675,30 @@
   </footer>
 
 <script>
+window.__pendingMathRoots = [];
+window.MathJax = {
+  tex: {
+    inlineMath: [["\\(", "\\)"]],
+    displayMath: [["\\[", "\\]"]]
+  },
+  startup: {
+    typeset: false,
+    ready() {
+      window.MathJax.startup.defaultReady();
+      window.MathJax.startup.promise.then(() => {
+        const roots = window.__pendingMathRoots.splice(0);
+        if (roots.length) {
+          window.MathJax.typesetPromise(roots).catch(error => {
+            console.error("Could not typeset plot formulas.", error);
+          });
+        }
+      });
+    }
+  }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script>
 const CATEGORIES = [
   { name: "Distributions & Group Comparisons", color: "#FFA600", plots: ["Box Plot", "Histogram", "Violin Plot", "Dumbbell Plot"] },
   { name: "Diagnostics, Calibration & Survival", color: "#00F5D4", plots: ["ROC Curves", "Q-Q Plots", "Bland-Altman", "Kaplan-Meier Survival Curves"] },
@@ -655,6 +707,14 @@ const CATEGORIES = [
   { name: "Clustering, Distance Metrics & Matrices", color: "#FDE910", plots: ["What is Euclidean Distance?", "Dendrograms", "Clustered Heatmap + Dendrogram", "Jaccard Similarity Matrix", "Dissimilarity Matrix"] },
   { name: "Networks, Multivariate & Flow Visualizations", color: "#1E88E5", plots: ["Adjacency Matrices & Force-Directed Network Graphs", "Bubble Plot", "Radial Plots (Cobweb Plots)", "Parallel Coordinates Plot", "Alluvial"] }
 ];
+
+function formula(label, tex) {
+  return { label, tex };
+}
+
+function formulaNote(text) {
+  return { note: text };
+}
 
 const PLOTS = {
   "Box Plot": {
@@ -670,9 +730,9 @@ const PLOTS = {
     axes: "• X-Axis: Experimental cohorts (WT Vehicle, KO Vehicle, KO + Rescue).\n• Y-Axis: Relative transcript abundance (normalized mRNA expression, 2⁻ΔΔCt).",
     points: "• Horizontal Center Line: Group median (50th percentile).\n• Box Bounds: Interquartile Range (IQR = Q₃ − Q₁).\n• Overlaid Circles: Individual biological replicates.",
     math: [
-      "Quartiles:  Q₁ = 25th percentile,   Median = 50th percentile,   Q₃ = 75th percentile",
-      "Interquartile Range:  IQR = Q₃ − Q₁",
-      "Outlier Fences:  [ Q₁ − 1.5 × IQR ,   Q₃ + 1.5 × IQR ]"
+      formula("Quartiles", String.raw`Q_1 = P_{25}(X),\quad Q_2 = \operatorname{median}(X),\quad Q_3 = P_{75}(X)`),
+      formula("Interquartile Range", String.raw`\operatorname{IQR} = Q_3 - Q_1`),
+      formula("Outlier Fences", String.raw`[\,Q_1 - 1.5\,\operatorname{IQR},\; Q_3 + 1.5\,\operatorname{IQR}\,]`)
     ],
     hood: "Because the median and IQR depend only on rank orderings rather than squared deviations, a single extreme outlier will not inflate the group center or spread.",
     r_pkg: "• ggplot2: geom_boxplot() + geom_jitter()\n• ggpubr: ggboxplot() + stat_compare_means()"
@@ -686,8 +746,8 @@ const PLOTS = {
     axes: "• X-Axis: Mean Fluorescence Intensity (MFI) partitioned into equal-width bins.\n• Y-Axis: Probability density (normalized so total area = 1.0).",
     points: "• Vertical Bars: Proportion of cells inside each fluorescence bin for Control vs. Treated.\n• Smooth Curves: Gaussian Kernel Density Estimates (KDE).",
     math: [
-      "Freedman–Diaconis Bin Width:  h = 2 × IQR × n⁻¹/³",
-      "Probability Density:  f(x) = countⱼ / (n × h)"
+      formula("Freedman–Diaconis Bin Width", String.raw`h = 2\,\operatorname{IQR}\,n^{-1/3}`),
+      formula("Histogram Density", String.raw`\widehat f_j = \frac{c_j}{n\,h}`)
     ],
     hood: "Bin width governs a bias-variance tradeoff: overly wide bins hide bimodal subpopulations, while overly narrow bins amplify random sampling noise.",
     r_pkg: "• ggplot2: geom_histogram(aes(y = after_stat(density))) + geom_density()\n• ggridges: geom_density_ridges()"
@@ -701,8 +761,8 @@ const PLOTS = {
     axes: "• X-Axis: T-cell activation states (Resting, Activated, Exhausted).\n• Y-Axis: Log-normalized UMI transcript counts (Log1p CP10K).",
     points: "• Violin Width: Kernel probability density of cells at each expression level.\n• White Inner Box: Embedded IQR and median bar.",
     math: [
-      "Scott's Bandwidth Rule:  bw = n⁻¹/⁵ × s",
-      "Gaussian Kernel Density:  f̂(y) = (1 / (n × bw)) × ∑ᵢ K((y − xᵢ) / bw)"
+      formula("Scott's Bandwidth Rule", String.raw`h = 1.06\,s\,n^{-1/5}`),
+      formula("Kernel Density Estimate", String.raw`\widehat f_h(y) = \frac{1}{n h}\sum_{i=1}^{n} K\!\left(\frac{y-x_i}{h}\right)`)
     ],
     hood: "In the Activated T-Cells group, two distinct bulges expose two discrete transcriptional subpopulations ('low/off' vs. 'high/on') sharing the same median.",
     r_pkg: "• ggplot2: geom_violin(trim = FALSE) + geom_boxplot(width = 0.12)\n• Seurat: VlnPlot()"
@@ -719,8 +779,8 @@ const PLOTS = {
     axes: "• X-Axis: Serum biomarker concentration (ng/mL).\n• Y-Axis: Individual enrolled patients (Pt-01 through Pt-10).",
     points: "• Gray Circles: Baseline (Day 0); Blue Circles: Post-Therapy (Week 12).\n• Horizontal Segments: Within-patient change (Teal = decrease, Crimson = increase).",
     math: [
-      "Within-Subject Change:  Δᵢ = xᵢ,post − xᵢ,pre",
-      "Paired t-Statistic:  t = mean(Δ) / (s_Δ / √n)"
+      formula("Within-Subject Change", String.raw`\Delta_i = x_{i,\mathrm{post}} - x_{i,\mathrm{pre}}`),
+      formula("Paired t-Statistic", String.raw`t = \frac{\overline{\Delta}}{s_{\Delta}/\sqrt{n}}`)
     ],
     hood: "Linking each patient's paired measurements removes baseline inter-subject variance, visually mirroring the statistical efficiency of a paired test.",
     r_pkg: "• ggalt: geom_dumbbell()\n• ggpubr: ggpaired()"
@@ -734,9 +794,9 @@ const PLOTS = {
     axes: "• X-Axis: 1 − Specificity (False Positive Rate).\n• Y-Axis: Sensitivity (True Positive Rate).",
     points: "• Curve Vertices: Classification thresholds applied to assay scores.\n• Diagonal Dashed Line: Uninformative random guessing (AUC = 0.50).",
     math: [
-      "True Positive Rate (Sensitivity):  TPR = TP / (TP + FN)",
-      "False Positive Rate (1 − Specificity):  FPR = FP / (FP + TN)",
-      "Area Under ROC Curve:  AUC = P(Score_case > Score_control)"
+      formula("True Positive Rate (Sensitivity)", String.raw`\operatorname{TPR} = \frac{\operatorname{TP}}{\operatorname{TP}+\operatorname{FN}}`),
+      formula("False Positive Rate", String.raw`\operatorname{FPR} = 1-\operatorname{specificity} = \frac{\operatorname{FP}}{\operatorname{FP}+\operatorname{TN}}`),
+      formula("Area Under the ROC Curve", String.raw`\operatorname{AUC} = \Pr(S_{\mathrm{case}} > S_{\mathrm{control}})`)
     ],
     hood: "AUC equals the probability that a randomly selected diseased patient scores higher than a randomly selected healthy control.",
     r_pkg: "• pROC: roc() + ggroc() + roc.test()\n• plotROC: geom_roc()"
@@ -750,8 +810,8 @@ const PLOTS = {
     axes: "• X-Axis: Theoretical Standard Normal Quantiles N(0, 1).\n• Y-Axis: Ordered Observed Sample Quantiles.",
     points: "• Blue Circles: Pairs of (theoretical quantile, observed order statistic).\n• Crimson Line: Exact theoretical Gaussian expectation.",
     math: [
-      "Hazen Plotting Position:  pᵢ = (i − 0.5) / n",
-      "Theoretical Quantile:  zᵢ = Φ⁻¹(pᵢ)"
+      formula("Hazen Plotting Position", String.raw`p_i = \frac{i-\tfrac{1}{2}}{n}`),
+      formula("Theoretical Quantile", String.raw`z_i = \Phi^{-1}(p_i)`)
     ],
     hood: "Upward curvature at both ends indicates heavy tails, while a J-shaped bend exposes right-skewness.",
     r_pkg: "• stats: qqnorm() + qqline()\n• ggplot2: geom_qq() + geom_qq_line()"
@@ -765,8 +825,8 @@ const PLOTS = {
     axes: "• X-Axis: Mean of paired readings ((Novel + Reference) / 2).\n• Y-Axis: Signed difference (Novel − Reference).",
     points: "• Teal Line: Mean systematic bias.\n• Dashed Crimson Lines: 95% Limits of Agreement (bias ± 1.96 × SD).",
     math: [
-      "Plot Coordinates:  Xᵢ = (M₁,ᵢ + M₂,ᵢ) / 2,    Dᵢ = M₂,ᵢ − M₁,ᵢ",
-      "95% Limits of Agreement:  LoA = mean(D) ± 1.96 × s_D"
+      formula("Plot Coordinates", String.raw`X_i = \frac{M_{1,i}+M_{2,i}}{2},\quad D_i = M_{2,i}-M_{1,i}`),
+      formula("95% Limits of Agreement", String.raw`\overline D \pm 1.96\,s_D`)
     ],
     hood: "High Pearson correlation (r = 0.99) does NOT prove clinical agreement if one assay systematically reads 2x higher than the reference.",
     r_pkg: "• blandr: blandr.draw()\n• BlandAltmanLeh: bland.altman.plot()"
@@ -780,8 +840,8 @@ const PLOTS = {
     axes: "• X-Axis: Time since randomization (0 to 60 months).\n• Y-Axis: Cumulative survival probability (%).",
     points: "• Vertical Steps: Endpoint events.\n• Vertical Tick Marks ('|'): Right-censored patients still alive at last follow-up.",
     math: [
-      "Kaplan–Meier Estimator:  Ŝ(tᵢ) = Ŝ(tᵢ₋₁) × (1 − dᵢ / nᵢ)",
-      "Greenwood Variance:  Var(Ŝ(t)) = [Ŝ(t)]² × ∑ [ dᵢ / (nᵢ × (nᵢ − dᵢ)) ]"
+      formula("Kaplan–Meier Estimator", String.raw`\widehat S(t_i) = \widehat S(t_{i-1})\left(1-\frac{d_i}{n_i}\right)`),
+      formula("Greenwood Variance", String.raw`\widehat{\operatorname{Var}}\!\left[\widehat S(t)\right] = \widehat S(t)^2 \sum_{i:\,t_i\le t}\frac{d_i}{n_i(n_i-d_i)}`)
     ],
     hood: "Censored subjects remain in the at-risk denominator nᵢ until their censoring time, preventing downward bias.",
     r_pkg: "• survival: Surv() + survfit()\n• survminer: ggsurvplot()"
@@ -795,8 +855,8 @@ const PLOTS = {
     axes: "• X-Axis: Log₂ Fold Change (Treated / Control).\n• Y-Axis: −Log₁₀ Adjusted P-Value (FDR).",
     points: "• Crimson Dots: Significant upregulated genes.\n• Blue Dots: Significant downregulated genes.\n• Gray Dots: Non-significant background features.",
     math: [
-      "Horizontal Axis (Effect Size):  xᵢ = log₂( μ_treated,i / μ_control,i )",
-      "Vertical Axis (Significance):  yᵢ = −log₁₀( FDRᵢ )"
+      formula("Effect Size (Log₂ Fold Change)", String.raw`x_i = \log_2\!\left(\frac{\mu_{\mathrm{treated},i}}{\mu_{\mathrm{control},i}}\right)`),
+      formula("Significance", String.raw`y_i = -\log_{10}(\operatorname{FDR}_i)`)
     ],
     hood: "Empirical Bayes dispersion moderation shrinks noisy variance estimates so low-count genes with erratic fold changes stay near the bottom.",
     r_pkg: "• EnhancedVolcano: EnhancedVolcano()\n• DESeq2 & limma: results() / topTable()"
@@ -810,8 +870,8 @@ const PLOTS = {
     axes: "• Left Panel (MA): X = Mean Log₂ Abundance (A); Y = Log₂ Fold Change (M).\n• Right Panel (Volcano): X = Log₂ Fold Change; Y = −Log₁₀ FDR.",
     points: "• Crimson Dots: FDR < 0.05 significant genes.\n• Notice the funnel flare on the left of the MA plot where low-count genes have high fold-change variance.",
     math: [
-      "Average Abundance (A):  Aᵢ = ½ × [ log₂(CPM₁,ᵢ) + log₂(CPM₂,ᵢ) ]",
-      "Log Fold Change (M):  Mᵢ = log₂(CPM₂,ᵢ) − log₂(CPM₁,ᵢ)"
+      formula("Average Abundance (A)", String.raw`A_i = \frac{1}{2}\left[\log_2(\operatorname{CPM}_{1,i})+\log_2(\operatorname{CPM}_{2,i})\right]`),
+      formula("Log₂ Fold Change (M)", String.raw`M_i = \log_2(\operatorname{CPM}_{2,i})-\log_2(\operatorname{CPM}_{1,i})`)
     ],
     hood: "Sequencing counts follow overdispersed Poisson/Negative Binomial statistics where relative variance increases sharply at low expression (small A).",
     r_pkg: "• DESeq2: plotMA(res)\n• edgeR: plotMD()"
@@ -825,8 +885,8 @@ const PLOTS = {
     axes: "• X-Axis: Ranked Protein Abundance (1 = Lowest to 500 = Highest).\n• Y-Axis: Mean Log₂ MS1 Signal Intensity.",
     points: "• Blue Curve: Mean intensity across replicates.\n• Cyan Ribbon: ±1 SD replicate spread.\n• Crimson Dashed Line: Empirical Limit of Detection (LOD).",
     math: [
-      "Replicate Mean Intensity:  μᵢ = (1 / m) × ∑ⱼ log₂(Signalᵢ,ⱼ)",
-      "Replicate Standard Deviation:  sᵢ = SDⱼ( log₂(Signalᵢ,ⱼ) )"
+      formula("Replicate Mean Intensity", String.raw`\overline{\ell}_i = \frac{1}{m}\sum_{j=1}^{m}\log_2(\operatorname{Signal}_{i,j})`),
+      formula("Replicate Standard Deviation", String.raw`s_i = \operatorname{SD}_{j}\!\left[\log_2(\operatorname{Signal}_{i,j})\right]`)
     ],
     hood: "Detectors exhibit electronic noise floors at low abundance and saturation at high abundance; this curve identifies the linear quantitative window.",
     r_pkg: "• limma: plotSA()\n• DEP & MSstats: plot_coverage()"
@@ -840,8 +900,8 @@ const PLOTS = {
     axes: "• X-Axis (PC1): Primary orthogonal axis of maximum dataset variance.\n• Y-Axis (PC2): Secondary perpendicular axis of variance.",
     points: "• Teal: Healthy Control; Blue: Early Stage; Crimson: Metastatic.",
     math: [
-      "Standardized Matrix:  Z = (X − μ) / σ",
-      "Singular Value Decomposition:  Z = U Σ Vᵀ,    Scores₂D = Z V₂"
+      formula("Standardized Matrix", String.raw`Z_{ij} = \frac{X_{ij}-\mu_j}{\sigma_j}`),
+      formula("Singular Value Decomposition and Scores", String.raw`Z = U\Sigma V^\mathsf{T},\quad T_2 = ZV_2 = U_2\Sigma_2`)
     ],
     hood: "Because PCs are eigenvectors of a symmetric covariance matrix, all Principal Components are guaranteed to be mutually uncorrelated.",
     r_pkg: "• stats: prcomp(x, scale. = TRUE)\n• factoextra: fviz_pca_ind()"
@@ -855,8 +915,8 @@ const PLOTS = {
     axes: "• X-Axis (PCoA Axis 1) & Y-Axis (PCoA Axis 2): Principal ordination coordinates.",
     points: "• Teal: Healthy Microbiome; Amber: Antibiotic-Treated; Crimson: IBD Dysbiosis.",
     math: [
-      "Bray–Curtis Dissimilarity:  Dᵢⱼ = ∑ₖ |xᵢ,ₖ − xⱼ,ₖ| / ∑ₖ (xᵢ,ₖ + xⱼ,ₖ)",
-      "Gower Double-Centering:  B = −½ H D² H"
+      formula("Bray–Curtis Dissimilarity", String.raw`d_{ij} = \frac{\sum_k |x_{ik}-x_{jk}|}{\sum_k (x_{ik}+x_{jk})}`),
+      formula("Gower Double-Centering", String.raw`B = -\frac{1}{2}H D^{(2)}H,\quad H = I-\frac{1}{n}\mathbf{1}\mathbf{1}^{\mathsf T}`)
     ],
     hood: "Gower double-centering converts pairwise dissimilarities into inner products so eigendecomposition embeds non-Euclidean metrics into 2D.",
     r_pkg: "• vegan: vegdist(method = 'bray') + cmdscale()\n• phyloseq: ordinate(method = 'PCoA')"
@@ -870,9 +930,9 @@ const PLOTS = {
     axes: "• Shared PC1 & PC2 coordinate plane displaying both sample scores and feature loading vectors.",
     points: "• Colored Circles: Patient samples.\n• Labeled Arrows: Top driver genes (MYC, EGFR, IL6, CD8A, etc.).",
     math: [
-      "Sample Scores:  Scores = U₂ Σ₂",
-      "Variable Loadings:  Loadings = V₂ √Λ₂",
-      "Angle–Correlation Link:  cos(θₐ,ᵦ) ≈ Pearson r(a, b)"
+      formula("Sample Scores", String.raw`T_2 = U_2\Sigma_2`),
+      formula("Variable Loadings", String.raw`L_2 = V_2\Lambda_2^{1/2}`),
+      formula("Angle–Correlation Link", String.raw`\cos(\theta_{a,b}) \approx r(a,b)`)
     ],
     hood: "Projecting any sample dot perpendicularly onto a gene arrow approximates that sample's standardized expression of that gene.",
     r_pkg: "• factoextra: fviz_pca_biplot()\n• ggfortify: autoplot(prcomp_obj, loadings = TRUE)"
@@ -886,8 +946,8 @@ const PLOTS = {
     axes: "• X-Axis: Principal Component Rank (PC1 – PC8).\n• Y-Axis: Individual & Cumulative Variance Explained (%).",
     points: "• Blue Bars: Individual PC variance %.\n• Crimson Line: Cumulative variance %.\n• Teal Dashed Line: 80% retention threshold.",
     math: [
-      "Individual Component Share:  %Var(PCₖ) = ( λₖ / ∑ⱼ λⱼ ) × 100",
-      "Cumulative Variance:  CumVar(k) = ∑ₘ₌₁ᵏ %Var(PCₘ)"
+      formula("Variance Explained by Component k", String.raw`\operatorname{Var\%}(PC_k) = 100\,\frac{\lambda_k}{\sum_j \lambda_j}`),
+      formula("Cumulative Variance", String.raw`\operatorname{CumVar}(k) = \sum_{m=1}^{k}\operatorname{Var\%}(PC_m)`)
     ],
     hood: "Named after geological 'scree' accumulating at the base of a cliff, the elbow marks where steep signal eigenvalues transition to flat noise.",
     r_pkg: "• factoextra: fviz_eig()\n• PCAtools: findElbowPoint()"
@@ -901,9 +961,9 @@ const PLOTS = {
     axes: "• X & Y Axes: Nonlinear t-SNE embedding dimensions (arbitrary units).",
     points: "• Tightly separated islands representing distinct cell phenotypes.",
     math: [
-      "High-D Gaussian Affinities:  pⱼ|ᵢ = exp(−‖xᵢ − xⱼ‖² / 2σᵢ²) / ∑ₖ≠ᵢ exp(−‖xᵢ − xₖ‖² / 2σᵢ²)",
-      "Low-D Student-t Affinities:  qᵢⱼ = (1 + ‖yᵢ − yⱼ‖²)⁻¹ / ∑ₖ≠ₗ (1 + ‖yₖ − yₗ‖²)⁻¹",
-      "Cost Function:  KL(P ‖ Q) = ∑ᵢ,ⱼ pᵢⱼ × log₂( pᵢⱼ / qᵢⱼ )"
+      formula("High-Dimensional Gaussian Affinities", String.raw`p_{j\mid i} = \frac{\exp\!\left(-\frac{\lVert x_i-x_j\rVert^2}{2\sigma_i^2}\right)}{\sum_{k\ne i}\exp\!\left(-\frac{\lVert x_i-x_k\rVert^2}{2\sigma_i^2}\right)}`),
+      formula("Low-Dimensional Student-t Affinities", String.raw`q_{ij} = \frac{(1+\lVert y_i-y_j\rVert^2)^{-1}}{\sum_{k\ne l}(1+\lVert y_k-y_l\rVert^2)^{-1}}`),
+      formula("Cost Function (Kullback–Leibler Divergence)", String.raw`\operatorname{KL}(P\Vert Q) = \sum_{i,j}p_{ij}\ln\!\left(\frac{p_{ij}}{q_{ij}}\right)`)
     ],
     hood: "Heavy-tailed Student-t affinities in 2D prevent crowding, meaning empty space between separated islands is NOT geometrically meaningful.",
     r_pkg: "• Rtsne: Rtsne(X, perplexity = 30)\n• Seurat: RunTSNE() + DimPlot()"
@@ -917,8 +977,8 @@ const PLOTS = {
     axes: "• X-Axis (UMAP-1) & Y-Axis (UMAP-2): Manifold coordinates preserving k-NN graph topology.",
     points: "• Cells embedded along continuous developmental manifolds.",
     math: [
-      "Fuzzy Edge Weights:  wᵢⱼ = exp( −max(0, d(xᵢ, xⱼ) − ρᵢ) / σᵢ )",
-      "Objective:  Minimize Fuzzy Set Cross-Entropy over k-NN graph"
+      formula("Fuzzy Edge Weights", String.raw`w_{ij} = \exp\!\left(-\frac{\max(0,d(x_i,x_j)-\rho_i)}{\sigma_i}\right)`),
+      formulaNote("Objective: minimize fuzzy-set cross-entropy over the k-nearest-neighbor graph.")
     ],
     hood: "Local metric normalization around each cell's k nearest neighbors preserves global trajectory geometry while scaling rapidly to huge datasets.",
     r_pkg: "• uwot: umap(X, n_neighbors = 15)\n• Seurat: RunUMAP() + DimPlot()"
@@ -932,8 +992,8 @@ const PLOTS = {
     axes: "• X-Axis: Standardized Gene A Expression.\n• Y-Axis: Standardized Gene B Expression.",
     points: "• Blue Circles: Sample 1 and Sample 2.\n• Crimson Hypotenuse: Straight-line Euclidean distance d.",
     math: [
-      "Coordinate Deltas:  Δx = x₂ − x₁,    Δy = y₂ − y₁",
-      "Euclidean Distance:  d = √[ (x₂ − x₁)² + (y₂ − y₁)² ]"
+      formula("Coordinate Differences", String.raw`\Delta x = x_2-x_1,\quad \Delta y = y_2-y_1`),
+      formula("Euclidean Distance", String.raw`d = \sqrt{(x_2-x_1)^2+(y_2-y_1)^2}`)
     ],
     hood: "Because differences are squared before summing, always Z-score standardize features so high-magnitude genes do not dominate low-magnitude genes.",
     r_pkg: "• stats: dist(x, method = 'euclidean')\n• factoextra: fviz_dist()"
@@ -947,8 +1007,8 @@ const PLOTS = {
     axes: "• X-Axis: Individual biological samples (leaves).\n• Y-Axis: Ward linkage dissimilarity merge height.",
     points: "• Inverted U-Branches: Cluster merges.\n• Crimson Dashed Line: Horizontal tree-cut threshold.",
     math: [
-      "Ward's Minimum-Variance Merge:  ΔESS(A, B) = [ (n_A × n_B) / (n_A + n_B) ] × ‖μ_A − μ_B‖²",
-      "Agglomerative Steps:  Merge closest pair across N − 1 levels"
+      formula("Ward's Minimum-Variance Merge", String.raw`\Delta\operatorname{ESS}(A,B) = \frac{n_A n_B}{n_A+n_B}\left\lVert\boldsymbol{\mu}_A-\boldsymbol{\mu}_B\right\rVert^2`),
+      formulaNote("Agglomerative clustering performs N − 1 merges, combining the closest remaining pair at each step.")
     ],
     hood: "Always judge similarity between two samples by the Y-axis height of their lowest common ancestor node—never by horizontal leaf order.",
     r_pkg: "• stats: hclust(dist(x), method = 'ward.D2')\n• dendextend: color_branches()"
@@ -962,8 +1022,8 @@ const PLOTS = {
     axes: "• Top & Left Dendrograms: Hierarchical clustering trees.\n• Rows: Genes; Columns: Samples.",
     points: "• Matrix Tiles: Row-standardized Z-score expression (Red = High, Blue = Low).",
     math: [
-      "Row-Wise Z-Score:  Zᵢ,ⱼ = ( Xᵢ,ⱼ − μ_row(i) ) / sd_row(i)",
-      "Matrix Ordering:  Two-way hierarchical leaf permutation on rows & columns"
+      formula("Row-Wise Z-Score", String.raw`Z_{ij} = \frac{X_{ij}-\mu_i}{s_i}`),
+      formulaNote("Matrix ordering: independently reorder rows and columns by hierarchical clustering.")
     ],
     hood: "Row-wise Z-scoring prevents constitutively abundant housekeeping genes from washing out fold changes in lower-abundance transcription factors.",
     r_pkg: "• ComplexHeatmap: Heatmap()\n• pheatmap: pheatmap(mat, scale = 'row')"
@@ -977,7 +1037,7 @@ const PLOTS = {
     axes: "• Rows & Columns: Enriched biological pathways (INF-g, TNF-a, JAK-STAT3, Cell Cycle, DNA Repair, OxPhos).",
     points: "• Matrix Tiles: Pairwise Jaccard Index J(A, B) from 0.00 to 1.00.",
     math: [
-      "Jaccard Similarity Index:  J(A, B) = |A ∩ B| / |A ∪ B|  ∈ [ 0 , 1 ]"
+      formula("Jaccard Similarity Index", String.raw`J(A,B) = \frac{|A\cap B|}{|A\cup B|}\in[0,1]`)
     ],
     hood: "Jaccard ignores 'double zeros' (genes absent from both pathways), preventing small pathways from appearing artificially identical.",
     r_pkg: "• vegan: vegdist(mat, method = 'jaccard')\n• enrichplot: pairwise_termsim(method = 'JC')"
@@ -991,7 +1051,7 @@ const PLOTS = {
     axes: "• Rows & Columns: Individual patient samples ordered by cohort.",
     points: "• Tiles: Pairwise Euclidean distance D_ij (Dark = similar, Bright = dissimilar).",
     math: [
-      "Pairwise Distance Matrix:  Dᵢⱼ = √[ ∑ₖ (Zᵢ,ₖ − Zⱼ,ₖ)² ],    Dᵢᵢ = 0"
+      formula("Pairwise Euclidean Distance", String.raw`D_{ij} = \sqrt{\sum_k (Z_{ik}-Z_{jk})^2},\quad D_{ii}=0`)
     ],
     hood: "Because distances are computed in full p-dimensional space without 2D projection distortion, sample swaps appear immediately as bright stripes.",
     r_pkg: "• factoextra: fviz_dist()\n• vegan: adonis2() (PERMANOVA)"
@@ -1005,8 +1065,8 @@ const PLOTS = {
     axes: "• Left: Gene x Gene Adjacency Matrix.\n• Right: Force-directed equilibrium layout.",
     points: "• Nodes: Genes (Blue = Interferon module; Crimson = Cell-Cycle module).\n• Edges: Correlations exceeding cutoff tau.",
     math: [
-      "Thresholded Adjacency Entry:  Aᵢⱼ = Wᵢⱼ  if |Wᵢⱼ| ≥ τ,   else 0",
-      "Spring-Repulsion Layout:  Fruchterman–Reingold equilibrium"
+      formula("Thresholded Adjacency Entry", String.raw`A_{ij} = \begin{cases}W_{ij}, & |W_{ij}|\ge\tau,\\0, & |W_{ij}|<\tau\end{cases}`),
+      formulaNote("Spring–repulsion layout: Fruchterman–Reingold force-directed equilibrium.")
     ],
     hood: "Adjacency matrices scale cleanly to dense graphs without edge crossings, while force-directed layouts visually highlight modular clusters.",
     r_pkg: "• igraph: layout_with_fr()\n• ggraph: ggraph(layout = 'fr')"
@@ -1020,8 +1080,8 @@ const PLOTS = {
     axes: "• X-Axis: Gene Ratio (k / M).\n• Y-Axis: Enriched KEGG signaling pathways.",
     points: "• Bubble Area: Proportional to hit gene count k.\n• Color: -Log10 Adjusted P-Value.",
     math: [
-      "Gene Ratio:  Ratio = k / M",
-      "Area-Proportional Radius:  Area(A) ∝ k   ⇒   radius(r) ∝ √k"
+      formula("Gene Ratio", String.raw`\operatorname{GeneRatio} = \frac{k}{M}`),
+      formula("Area-Proportional Radius", String.raw`A\propto k\quad\Longrightarrow\quad r\propto\sqrt{k}`)
     ],
     hood: "Always scale circle AREA—never radius—proportionally to count k so a 2x larger gene set does not appear 4x larger visually.",
     r_pkg: "• clusterProfiler & enrichplot: dotplot()\n• ggplot2: scale_size_area()"
@@ -1035,8 +1095,8 @@ const PLOTS = {
     axes: "• 6 Polar Spokes normalized to [0.0, 1.0].",
     points: "• Blue Polygon: Compound A (High Potency); Crimson Polygon: Compound B (CNS Penetrant).",
     math: [
-      "Spoke Angle:  θₖ = (2π × k) / M",
-      "Cartesian Projection:  xₖ = rₖ × sin(θₖ),    yₖ = rₖ × cos(θₖ)"
+      formula("Spoke Angle", String.raw`\theta_k = \frac{2\pi k}{M}`),
+      formula("Cartesian Projection", String.raw`x_k = r_k\sin(\theta_k),\quad y_k = r_k\cos(\theta_k)`)
     ],
     hood: "Radial plots highlight multi-metric trade-offs cleanly, though polygon area depends on spoke ordering.",
     r_pkg: "• fmsb: radarchart()\n• ggradar: ggradar()"
@@ -1050,7 +1110,7 @@ const PLOTS = {
     axes: "• 6 Parallel Vertical Gene Axes (IL6, TNF, CXCL10, MKI67, TOP2A, BIRC5) scaled to [0, 1].",
     points: "• Polylines: Individual patients (Teal = Healthy, Blue = Early Stage, Crimson = Metastatic).",
     math: [
-      "Min–Max Axis Scaling:  x'ᵢ,ⱼ = [ xᵢ,ⱼ − minᵢ(xᵢ,ⱼ) ] / [ maxᵢ(xᵢ,ⱼ) − minᵢ(xᵢ,ⱼ) ]"
+      formula("Min–Max Axis Scaling", String.raw`x'_{ij} = \frac{x_{ij}-\min_i(x_{ij})}{\max_i(x_{ij})-\min_i(x_{ij})}`)
     ],
     hood: "Parallel bundles between adjacent axes indicate positive correlation; dense 'X' crossings reveal negative correlation.",
     r_pkg: "• GGally: ggparcoord(scale = 'uniminmax')\n• parcoords: parcoords()"
@@ -1064,8 +1124,8 @@ const PLOTS = {
     axes: "• X-Axis: Longitudinal Timepoints (Day 0, Day 7, Day 28).\n• Y-Axis: Cumulative Clonal Proportion (%).",
     points: "• Strata Blocks: Cyan = Naive, Teal = Effector, Crimson = Exhausted.\n• Cubic Bezier Ribbons: Proportional state transitions.",
     math: [
-      "State Transition Matrix:  T_{a → b} = P(State_{t+1} = b | State_t = a)",
-      "Flow Ribbons:  Cubic Bézier splines conserving stratum proportions"
+      formula("State Transition Probability", String.raw`T_{a\to b} = \Pr(S_{t+1}=b\mid S_t=a)`),
+      formulaNote("Flow ribbons use cubic Bézier curves; stratum widths preserve the represented proportions.")
     ],
     hood: "Unlike stacked bar charts, alluvial flows reveal which ancestral population gave rise to each downstream cell state.",
     r_pkg: "• ggalluvial: geom_alluvium() + geom_stratum()\n• alluvial: alluvial()"
@@ -1161,7 +1221,26 @@ function getMiniSVG(name) {
 }
 
 function formatFormulaBlock(lines) {
-  return lines.map(line => `<div class="formula-block">${line}</div>`).join("");
+  return lines.map(line => {
+    if (line.tex) {
+      return `<div class="formula-block">
+        <div class="formula-label">${line.label}</div>
+        <div class="formula-equation">\\[${line.tex}\\]</div>
+      </div>`;
+    }
+    return `<div class="formula-note">${line.note}</div>`;
+  }).join("");
+}
+
+function typesetFormulas(root) {
+  const mathJax = window.MathJax;
+  if (mathJax?.typesetPromise && mathJax.startup?.promise) {
+    mathJax.startup.promise
+      .then(() => mathJax.typesetPromise([root]))
+      .catch(error => console.error("Could not typeset plot formulas.", error));
+  } else {
+    window.__pendingMathRoots.push(root);
+  }
 }
 
 // ============================================================================
@@ -1389,7 +1468,7 @@ function openPlotWorkspace(plotName) {
     </div>
   `).join("");
 
-  createWindow({
+  const guideWin = createWindow({
     id: "guide-" + slug,
     title: plotName + ": Figure Guide & Formulas",
     barBg: "#FF00D6",
@@ -1400,6 +1479,7 @@ function openPlotWorkspace(plotName) {
     height: gH,
     bodyHTML: cards
   });
+  typesetFormulas(guideWin);
 
   const viewerWin = createWindow({
     id: "viewer-" + slug,
